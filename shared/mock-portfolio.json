@@ -193,7 +193,7 @@
       ],
       "liveUrl": "https://clipnote-demo.example.com",
       "repoUrl": "https://github.com/mayalin-dev/clipnote",
-      "imageUrl": "https://placehold.co/600x400",
+      "imageUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
       "startDate": "2024-11",
       "endDate": "2025-01",
       "featured": false

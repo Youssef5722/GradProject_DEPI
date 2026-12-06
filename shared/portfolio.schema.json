@@ -90,8 +90,9 @@
         },
         "photoUrl": {
           "type": "string",
-          "format": "uri",
-          "description": "Profile photo URL."
+          "maxLength": 450000,
+          "pattern": "^(https://\\S+|data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*)$",
+          "description": "Profile photo https URL or base64 data URL (max ~300KB)."
         },
         "email": {
           "type": "string",
@@ -358,8 +359,9 @@
           },
           "imageUrl": {
             "type": "string",
-            "format": "uri",
-            "description": "Cover image URL."
+            "maxLength": 450000,
+            "pattern": "^(https://\\S+|data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*)$",
+            "description": "Single cover image https URL or base64 data URL (max ~300KB)."
           },
           "startDate": {
             "$ref": "#/$defs/yearMonth",

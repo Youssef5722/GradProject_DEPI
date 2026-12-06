@@ -46,28 +46,28 @@ Legend: **R** = required for publish, **O** = optional.
 
 ### 3.1 `meta`
 
-| Field           | Type                              | R/O | Notes                                                          |
-| --------------- | --------------------------------- | --- | -------------------------------------------------------------- |
-| `id`            | string                            | R   | Portfolio ID                                                   |
-| `userId`        | string                            | R   | Owner                                                          |
-| `slug`          | string                            | R   | Used later for `/u/<slug>`. Lowercase, letters/numbers/hyphens |
-| `createdAt`     | ISO datetime                      | R   |                                                                |
-| `updatedAt`     | ISO datetime                      | R   |                                                                |
-| `dataSource`    | `"manual"` \| `"cv"` \| `"mixed"` | R   | How the data was filled                                        |
-| `schemaVersion` | string                            | R   | Starts at `"0.1"`. Bump on breaking changes                    |
+| Field           | Type                              | R/O | Notes                                                                                                                                                                                  |
+| --------------- | --------------------------------- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | string                            | R   | Portfolio ID                                                                                                                                                                           |
+| `userId`        | string                            | R   | Owner                                                                                                                                                                                  |
+| `slug`          | string                            | R   | Used later for `/u/<slug>`. Lowercase, letters/numbers/hyphens. Auto-generated from the full name; not shown in the UI in the MVP. Only used if the public link option is added later. |
+| `createdAt`     | ISO datetime                      | R   |                                                                                                                                                                                        |
+| `updatedAt`     | ISO datetime                      | R   |                                                                                                                                                                                        |
+| `dataSource`    | `"manual"` \| `"cv"` \| `"mixed"` | R   | How the data was filled                                                                                                                                                                |
+| `schemaVersion` | string                            | R   | Starts at `"0.1"`. Bump on breaking changes                                                                                                                                            |
 
 ### 3.2 `profile`
 
-| Field          | Type   | R/O | Notes                                  |
-| -------------- | ------ | --- | -------------------------------------- |
-| `fullName`     | string | R   |                                        |
-| `headline`     | string | R   | Job title, e.g. "Full Stack Developer" |
-| `photoUrl`     | string | O   |                                        |
-| `email`        | string | R   |                                        |
-| `phone`        | string | O   |                                        |
-| `location`     | object | O   | `{ city, country }`                    |
-| `website`      | string | O   | Personal site                          |
-| `availability` | string | O   | e.g. "Open to freelance"               |
+| Field          | Type   | R/O | Notes                                                                                       |
+| -------------- | ------ | --- | ------------------------------------------------------------------------------------------- |
+| `fullName`     | string | R   |                                                                                             |
+| `headline`     | string | R   | Job title, e.g. "Full Stack Developer"                                                      |
+| `photoUrl`     | string | O   | https URL or base64 data URL; images are resized in the frontend before saving (max ~300KB) |
+| `email`        | string | R   |                                                                                             |
+| `phone`        | string | O   |                                                                                             |
+| `location`     | object | O   | `{ city, country }`                                                                         |
+| `website`      | string | O   | Personal site                                                                               |
+| `availability` | string | O   | e.g. "Open to freelance"                                                                    |
 
 ### 3.3 `about`
 
@@ -79,11 +79,11 @@ Legend: **R** = required for publish, **O** = optional.
 
 ### 3.4 `skills[]` — grouped
 
-| Field      | Type                            | R/O | Notes                                                                |
-| ---------- | ------------------------------- | --- | -------------------------------------------------------------------- |
-| `id`       | string                          | R   |                                                                      |
-| `category` | string                          | R   | e.g. "Frontend", "Backend", "Tools"                                  |
-| `items`    | array of `{ id, name, level? }` | R   | `level`: `"beginner"` \| `"intermediate"` \| `"advanced"` (optional) |
+| Field      | Type                            | R/O | Notes                                                                                                                    |
+| ---------- | ------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------ |
+| `id`       | string                          | R   |                                                                                                                          |
+| `category` | string                          | R   | e.g. "Frontend", "Backend", "Tools"                                                                                      |
+| `items`    | array of `{ id, name, level? }` | R   | `level`: `"beginner"` \| `"intermediate"` \| `"advanced"` (optional). Not collected in the MVP form; reserved for later. |
 
 ### 3.5 `experience[]`
 
@@ -117,21 +117,21 @@ Legend: **R** = required for publish, **O** = optional.
 
 ### 3.7 `projects[]`
 
-| Field               | Type                           | R/O | Notes                                  |
-| ------------------- | ------------------------------ | --- | -------------------------------------- |
-| `id`                | string                         | R   |                                        |
-| `title`             | string                         | R   |                                        |
-| `description`       | string                         | R   | Final text shown in the portfolio      |
-| `descriptionSource` | `"manual"` \| `"ai-optimized"` | R   | For the AI project-description feature |
-| `role`              | string                         | O   | User's role in the project             |
-| `techStack`         | array of string                | O   |                                        |
-| `highlights`        | array of string                | O   |                                        |
-| `liveUrl`           | string                         | O   |                                        |
-| `repoUrl`           | string                         | O   |                                        |
-| `imageUrl`          | string                         | O   | Cover image                            |
-| `startDate`         | `YYYY-MM`                      | O   |                                        |
-| `endDate`           | `YYYY-MM` \| null              | O   |                                        |
-| `featured`          | boolean                        | R   | Pinned to the top                      |
+| Field               | Type                           | R/O | Notes                                                                                                                                    |
+| ------------------- | ------------------------------ | --- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | string                         | R   |                                                                                                                                          |
+| `title`             | string                         | R   |                                                                                                                                          |
+| `description`       | string                         | R   | Final text shown in the portfolio                                                                                                        |
+| `descriptionSource` | `"manual"` \| `"ai-optimized"` | R   | For the AI project-description feature                                                                                                   |
+| `role`              | string                         | O   | User's role in the project                                                                                                               |
+| `techStack`         | array of string                | O   |                                                                                                                                          |
+| `highlights`        | array of string                | O   |                                                                                                                                          |
+| `liveUrl`           | string                         | O   |                                                                                                                                          |
+| `repoUrl`           | string                         | O   |                                                                                                                                          |
+| `imageUrl`          | string                         | O   | Single cover image only (no gallery in MVP). https URL or base64 data URL; images are resized in the frontend before saving (max ~300KB) |
+| `startDate`         | `YYYY-MM`                      | O   |                                                                                                                                          |
+| `endDate`           | `YYYY-MM` \| null              | O   |                                                                                                                                          |
+| `featured`          | boolean                        | R   | Pinned to the top                                                                                                                        |
 
 ### 3.8 `certificates[]`
 
@@ -235,13 +235,13 @@ The JSON Schema validates a publish-ready portfolio. Work-in-progress drafts sav
 
 ---
 
-## 6. Open Questions (need team decision)
+## 6. Decisions
 
-1. **Photo upload:** do we store images (needs file storage), or accept only an image URL in the MVP?
-2. **Skill levels:** show levels in the UI, or keep skills as a plain tag list?
-3. **Project images:** one cover image per project, or a gallery?
-4. **Slug / public link:** the field is reserved now, but unused until the "public link" option is decided.
-5. **Extra sections:** do we want a `publications` section for the MVP? (Currently left out.)
+1. **Photo upload:** Images (`profile.photoUrl`, `projects[].imageUrl`) accept `https://` URLs or base64 `data:image/(png|jpeg|webp);base64,...` data URLs, resized on the frontend before saving (max ~300KB / `maxLength: 450000`).
+2. **Skill levels:** `skills[].items[].level` remains optional in the schema, is not collected in the MVP form, and is reserved for later.
+3. **Project images:** Single cover image per project only (no gallery in MVP).
+4. **Slug / public link:** `meta.slug` stays in the schema (auto-generated from full name, hidden in MVP UI) and is only used if public links are added later.
+5. **Extra sections:** No `publications` section exists in the MVP.
 
 ---
 
