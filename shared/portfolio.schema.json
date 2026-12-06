@@ -326,8 +326,8 @@
           },
           "descriptionSource": {
             "type": "string",
-            "enum": ["manual", "ai-optimized"],
-            "description": "For the AI project-description feature."
+            "enum": ["manual", "ai-optimized", "ai-edited"],
+            "description": "For the AI project-description feature (\"ai-edited\" = AI text later edited by hand)."
           },
           "role": {
             "type": "string",

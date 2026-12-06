@@ -117,21 +117,21 @@ Legend: **R** = required for publish, **O** = optional.
 
 ### 3.7 `projects[]`
 
-| Field               | Type                           | R/O | Notes                                                                                                                                    |
-| ------------------- | ------------------------------ | --- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                | string                         | R   |                                                                                                                                          |
-| `title`             | string                         | R   |                                                                                                                                          |
-| `description`       | string                         | R   | Final text shown in the portfolio                                                                                                        |
-| `descriptionSource` | `"manual"` \| `"ai-optimized"` | R   | For the AI project-description feature                                                                                                   |
-| `role`              | string                         | O   | User's role in the project                                                                                                               |
-| `techStack`         | array of string                | O   |                                                                                                                                          |
-| `highlights`        | array of string                | O   |                                                                                                                                          |
-| `liveUrl`           | string                         | O   |                                                                                                                                          |
-| `repoUrl`           | string                         | O   |                                                                                                                                          |
-| `imageUrl`          | string                         | O   | Single cover image only (no gallery in MVP). https URL or base64 data URL; images are resized in the frontend before saving (max ~300KB) |
-| `startDate`         | `YYYY-MM`                      | O   |                                                                                                                                          |
-| `endDate`           | `YYYY-MM` \| null              | O   |                                                                                                                                          |
-| `featured`          | boolean                        | R   | Pinned to the top                                                                                                                        |
+| Field               | Type                                            | R/O | Notes                                                                                                                                    |
+| ------------------- | ----------------------------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | string                                          | R   |                                                                                                                                          |
+| `title`             | string                                          | R   |                                                                                                                                          |
+| `description`       | string                                          | R   | Final text shown in the portfolio                                                                                                        |
+| `descriptionSource` | `"manual"` \| `"ai-optimized"` \| `"ai-edited"` | R   | For the AI project-description feature (`"ai-edited"` = AI text later edited by hand)                                                    |
+| `role`              | string                                          | O   | User's role in the project                                                                                                               |
+| `techStack`         | array of string                                 | O   |                                                                                                                                          |
+| `highlights`        | array of string                                 | O   |                                                                                                                                          |
+| `liveUrl`           | string                                          | O   |                                                                                                                                          |
+| `repoUrl`           | string                                          | O   |                                                                                                                                          |
+| `imageUrl`          | string                                          | O   | Single cover image only (no gallery in MVP). https URL or base64 data URL; images are resized in the frontend before saving (max ~300KB) |
+| `startDate`         | `YYYY-MM`                                       | O   |                                                                                                                                          |
+| `endDate`           | `YYYY-MM` \| null                               | O   |                                                                                                                                          |
+| `featured`          | boolean                                         | R   | Pinned to the top                                                                                                                        |
 
 ### 3.8 `certificates[]`
 
