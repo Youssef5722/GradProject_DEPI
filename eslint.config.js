@@ -42,7 +42,7 @@ export default [
     },
   },
   {
-    files: ['server/**/*.js', 'shared/**/*.js'],
+    files: ['server/**/*.js', 'shared/**/*.{js,mjs}'],
     plugins: {
       n: nodePlugin,
     },

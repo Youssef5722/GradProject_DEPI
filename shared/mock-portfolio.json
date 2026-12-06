@@ -1,0 +1,301 @@
+{
+  "meta": {
+    "id": "pf-001",
+    "userId": "usr-001",
+    "slug": "maya-lin",
+    "createdAt": "2026-11-15T10:00:00Z",
+    "updatedAt": "2026-12-06T18:30:00Z",
+    "dataSource": "mixed",
+    "schemaVersion": "0.1"
+  },
+  "profile": {
+    "fullName": "Maya Lin",
+    "headline": "Junior Full-Stack Developer",
+    "photoUrl": "https://placehold.co/400x400",
+    "email": "maya.lin.dev@example.com",
+    "phone": "+1-555-0142",
+    "location": {
+      "city": "Austin",
+      "country": "United States"
+    },
+    "website": "https://mayalin-dev.example.com",
+    "availability": "Open to junior full-stack roles"
+  },
+  "about": {
+    "text": "I am a junior full-stack developer focused on building clean, accessible web applications with React, Node.js, and Express. Over the past two years, I have moved from building small classroom assignments to shipping full-stack projects with REST APIs, database modeling, and responsive interfaces. During my internship and part-time engineering work, I learned how to break down ambiguous requirements, write maintainable JavaScript, and collaborate with teammates through code reviews and Git workflows. I enjoy turning rough ideas into reliable tools that feel fast and intuitive for everyday users, and I am eager to grow on a product-focused engineering team.",
+    "source": "ai-edited",
+    "tone": "friendly"
+  },
+  "skills": [
+    {
+      "id": "skill-grp-001",
+      "category": "Frontend",
+      "items": [
+        { "id": "skill-001", "name": "React", "level": "intermediate" },
+        { "id": "skill-002", "name": "JavaScript (ES6+)", "level": "intermediate" },
+        { "id": "skill-003", "name": "HTML5 & CSS3", "level": "advanced" },
+        { "id": "skill-004", "name": "Bootstrap 5", "level": "intermediate" }
+      ]
+    },
+    {
+      "id": "skill-grp-002",
+      "category": "Backend",
+      "items": [
+        { "id": "skill-005", "name": "Node.js", "level": "intermediate" },
+        { "id": "skill-006", "name": "Express.js", "level": "intermediate" },
+        { "id": "skill-007", "name": "REST APIs", "level": "intermediate" },
+        { "id": "skill-008", "name": "Python", "level": "beginner" }
+      ]
+    },
+    {
+      "id": "skill-grp-003",
+      "category": "Databases",
+      "items": [
+        { "id": "skill-009", "name": "MongoDB", "level": "intermediate" },
+        { "id": "skill-010", "name": "PostgreSQL", "level": "beginner" },
+        { "id": "skill-011", "name": "SQLite", "level": "intermediate" }
+      ]
+    },
+    {
+      "id": "skill-grp-004",
+      "category": "Tools",
+      "items": [
+        { "id": "skill-012", "name": "Git & GitHub", "level": "intermediate" },
+        { "id": "skill-013", "name": "Vite", "level": "intermediate" },
+        { "id": "skill-014", "name": "Docker", "level": "beginner" },
+        { "id": "skill-015", "name": "Postman", "level": "intermediate" }
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "id": "exp-001",
+      "role": "Junior Web Developer",
+      "company": "Northstar Civic Tech",
+      "type": "part-time",
+      "location": "Austin, TX (Hybrid)",
+      "startDate": "2026-02",
+      "endDate": null,
+      "isCurrent": true,
+      "description": "Build and maintain community portal features using React on the front end and Express APIs backed by PostgreSQL.",
+      "highlights": [
+        "Implemented accessible multi-step intake forms that reduced submission drop-offs by 18%.",
+        "Built paginated search endpoints and standardized JSON error responses across 6 API routes."
+      ],
+      "techUsed": ["React", "Node.js", "Express.js", "PostgreSQL", "Bootstrap"]
+    },
+    {
+      "id": "exp-002",
+      "role": "Full-Stack Developer Intern",
+      "company": "BrightLeaf Studio",
+      "type": "internship",
+      "location": "Remote",
+      "startDate": "2025-06",
+      "endDate": "2025-09",
+      "isCurrent": false,
+      "description": "Supported a four-person engineering team building client dashboards and internal scheduling tools.",
+      "highlights": [
+        "Created reusable React table and filter components used across three client dashboards.",
+        "Wrote automated request validation middleware and documented endpoints in Postman collections."
+      ],
+      "techUsed": ["React", "Express.js", "MongoDB", "Git"]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-001",
+      "institution": "Central Valley University",
+      "degree": "B.Sc. in Computer Science",
+      "fieldOfStudy": "Software Engineering",
+      "startDate": "2022-09",
+      "endDate": "2026-06",
+      "isCurrent": false,
+      "grade": "3.7 / 4.0 GPA",
+      "description": "Focused on web engineering, relational databases, data structures, and team software projects."
+    },
+    {
+      "id": "edu-002",
+      "institution": "OpenWeb Learning Cohort",
+      "degree": "Full-Stack Web Development Certificate",
+      "fieldOfStudy": "JavaScript & Node.js",
+      "startDate": "2024-06",
+      "endDate": "2024-10",
+      "isCurrent": false,
+      "grade": "Passed with Distinction",
+      "description": "Completed a 16-week project-based track covering REST APIs, React state management, and deployment."
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-001",
+      "title": "StudySprint — Group Study Planner",
+      "description": "A collaborative web app that lets university study groups organize weekly tasks, share reading notes, and track exam milestones in real time. Built with a React front end and an Express REST API backed by MongoDB, it includes role-based room invites and deadline reminders.",
+      "descriptionSource": "ai-optimized",
+      "role": "Full-Stack Developer",
+      "techStack": ["React", "Node.js", "Express.js", "MongoDB", "Bootstrap"],
+      "highlights": [
+        "Designed REST endpoints for study rooms, task checklists, and shared session notes.",
+        "Added keyboard-friendly task filtering and responsive mobile layouts."
+      ],
+      "liveUrl": "https://studysprint-demo.example.com",
+      "repoUrl": "https://github.com/mayalin-dev/studysprint",
+      "imageUrl": "https://placehold.co/600x400",
+      "startDate": "2026-01",
+      "endDate": null,
+      "featured": true
+    },
+    {
+      "id": "proj-002",
+      "title": "PantryPilot — Meal & Grocery Tracker",
+      "description": "A household inventory and meal-planning application that tracks pantry expiration dates and generates consolidated shopping lists. It uses PostgreSQL queries to match available ingredients against saved recipes and reduce weekly food waste.",
+      "descriptionSource": "ai-optimized",
+      "role": "Sole Developer",
+      "techStack": ["React", "Vite", "Express.js", "PostgreSQL"],
+      "highlights": [
+        "Built smart recipe matching based on ingredients expiring within five days.",
+        "Implemented CSV export for weekly grocery checklists."
+      ],
+      "liveUrl": "https://pantrypilot-demo.example.com",
+      "repoUrl": "https://github.com/mayalin-dev/pantrypilot",
+      "imageUrl": "https://placehold.co/600x400",
+      "startDate": "2025-10",
+      "endDate": "2025-12",
+      "featured": true
+    },
+    {
+      "id": "proj-003",
+      "title": "DevBoard — Issue Triage Board",
+      "description": "A lightweight Kanban board tailored for student hackathons to assign bugs, filter by priority, and track pull request links. Built to stay snappy on slow networks using optimistic UI updates and local storage caching.",
+      "descriptionSource": "manual",
+      "role": "Frontend Lead",
+      "techStack": ["React", "JavaScript", "Express.js", "SQLite"],
+      "highlights": [
+        "Added drag-free accessible card status controls alongside keyboard shortcuts.",
+        "Reduced initial bundle size below 120 KB gzipped."
+      ],
+      "liveUrl": "https://devboard-demo.example.com",
+      "repoUrl": "https://github.com/mayalin-dev/devboard",
+      "imageUrl": "https://placehold.co/600x400",
+      "startDate": "2025-03",
+      "endDate": "2025-05",
+      "featured": false
+    },
+    {
+      "id": "proj-004",
+      "title": "ClipNote — Timestamped Video Bookmarks",
+      "description": "A study utility that lets learners attach searchable notes and tags to specific timestamps in educational lecture videos. Notes can be organized by course and exported as clean plain-text summaries for exam review.",
+      "descriptionSource": "manual",
+      "role": "Creator",
+      "techStack": ["JavaScript", "HTML5", "CSS3", "Node.js"],
+      "highlights": [
+        "Implemented instant full-text search across saved lecture timestamps.",
+        "Added one-click plain-text summary download."
+      ],
+      "liveUrl": "https://clipnote-demo.example.com",
+      "repoUrl": "https://github.com/mayalin-dev/clipnote",
+      "imageUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "startDate": "2024-11",
+      "endDate": "2025-01",
+      "featured": false
+    }
+  ],
+  "certificates": [
+    {
+      "id": "cert-001",
+      "name": "Meta Front-End Developer Certificate",
+      "issuer": "Coursera",
+      "issueDate": "2025-04",
+      "expiryDate": null,
+      "credentialUrl": "https://credentials.example.com/cert-001"
+    },
+    {
+      "id": "cert-002",
+      "name": "Back End Development and APIs",
+      "issuer": "freeCodeCamp",
+      "issueDate": "2024-09",
+      "expiryDate": null,
+      "credentialUrl": "https://credentials.example.com/cert-002"
+    }
+  ],
+  "languages": [
+    {
+      "id": "lang-001",
+      "name": "English",
+      "proficiency": "native"
+    },
+    {
+      "id": "lang-002",
+      "name": "Spanish",
+      "proficiency": "conversational"
+    }
+  ],
+  "awards": [
+    {
+      "id": "award-001",
+      "title": "Best Civic Impact Project — Campus Hackathon",
+      "issuer": "Central Valley Tech Society",
+      "date": "2025-11",
+      "description": "Awarded first place among 28 student teams for building an accessible neighborhood transit alerts prototype."
+    }
+  ],
+  "volunteering": [
+    {
+      "id": "vol-001",
+      "role": "Web Workshop Mentor",
+      "organization": "CodeBridge Youth Lab",
+      "startDate": "2025-02",
+      "endDate": null,
+      "isCurrent": true,
+      "description": "Guided high school students through building their first HTML, CSS, and JavaScript web pages during weekend workshops."
+    }
+  ],
+  "interests": ["Open Source", "Web Accessibility", "Bouldering", "Technical Blogging"],
+  "links": [
+    {
+      "id": "link-001",
+      "platform": "github",
+      "label": "GitHub",
+      "url": "https://github.com/mayalin-dev"
+    },
+    {
+      "id": "link-002",
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://linkedin.com/in/mayalin-dev"
+    },
+    {
+      "id": "link-003",
+      "platform": "website",
+      "label": "Personal Blog",
+      "url": "https://mayalin-dev.example.com"
+    }
+  ],
+  "settings": {
+    "templateId": "modern-minimal",
+    "theme": {
+      "primaryColor": "#2563eb",
+      "secondaryColor": "#0f172a",
+      "fontHeading": "Space Grotesk",
+      "fontBody": "Inter",
+      "mode": "light"
+    },
+    "sections": [
+      { "id": "about", "visible": true, "order": 1, "title": "About Me" },
+      { "id": "skills", "visible": true, "order": 2, "title": "Technical Skills" },
+      { "id": "projects", "visible": true, "order": 3, "title": "Featured Projects" },
+      { "id": "experience", "visible": true, "order": 4, "title": "Experience" },
+      { "id": "education", "visible": true, "order": 5, "title": "Education" },
+      { "id": "certificates", "visible": true, "order": 6, "title": "Certificates" },
+      { "id": "awards", "visible": true, "order": 7, "title": "Awards" },
+      { "id": "volunteering", "visible": true, "order": 8, "title": "Volunteering" },
+      { "id": "languages", "visible": true, "order": 9, "title": "Languages" },
+      { "id": "interests", "visible": true, "order": 10, "title": "Interests" },
+      { "id": "links", "visible": true, "order": 11, "title": "Links" }
+    ],
+    "seo": {
+      "title": "Maya Lin — Junior Full-Stack Developer",
+      "description": "Portfolio of Maya Lin, a junior full-stack developer building React, Node.js, and Express applications.",
+      "keywords": ["Maya Lin", "Full-Stack Developer", "React", "Node.js", "Portfolio"]
+    }
+  }
+}
