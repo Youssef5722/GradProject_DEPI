@@ -148,7 +148,7 @@
       "id": "proj-002",
       "title": "PantryPilot — Meal & Grocery Tracker",
       "description": "A household inventory and meal-planning application that tracks pantry expiration dates and generates consolidated shopping lists. It uses PostgreSQL queries to match available ingredients against saved recipes and reduce weekly food waste.",
-      "descriptionSource": "ai-optimized",
+      "descriptionSource": "ai-edited",
       "role": "Sole Developer",
       "techStack": ["React", "Vite", "Express.js", "PostgreSQL"],
       "highlights": [
