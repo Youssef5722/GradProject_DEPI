@@ -59,6 +59,8 @@ addFormats(ajv);
 const validateCv = ajv.compile(buildLenientCvSchema(portfolioSchema));
 const validateStrictPortfolio = ajv.compile(portfolioSchema);
 
+export const ABOUT_TONES = portfolioSchema.properties.about.properties.tone.enum;
+
 export function validateCvPayload(data) {
   const valid = validateCv(data);
   return {

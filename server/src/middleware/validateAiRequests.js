@@ -1,6 +1,7 @@
 import { AppError } from '../utils/AppError.js';
+import { ABOUT_TONES } from '../utils/cvSchemaValidator.js';
 
-export const ALLOWED_TONES = ['Professional', 'Friendly', 'Confident', 'Concise'];
+export const ALLOWED_TONES = ABOUT_TONES;
 
 function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);

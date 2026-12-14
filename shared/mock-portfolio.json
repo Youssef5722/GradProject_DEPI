@@ -24,7 +24,7 @@
   "about": {
     "text": "I am a junior full-stack developer focused on building clean, accessible web applications with React, Node.js, and Express. Over the past two years, I have moved from building small classroom assignments to shipping full-stack projects with REST APIs, database modeling, and responsive interfaces. During my internship and part-time engineering work, I learned how to break down ambiguous requirements, write maintainable JavaScript, and collaborate with teammates through code reviews and Git workflows. I enjoy turning rough ideas into reliable tools that feel fast and intuitive for everyday users, and I am eager to grow on a product-focused engineering team.",
     "source": "ai-edited",
-    "tone": "friendly"
+    "tone": "Friendly"
   },
   "skills": [
     {

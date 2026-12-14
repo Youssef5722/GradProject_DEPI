@@ -640,18 +640,15 @@ The following details were missing or ambiguous in `docs/SPEC.md` and were resol
    - **Default picked:**
      - `POST /api/ai/about` accepts `{ tone, profile, skills, experience, projects }` and returns `{ text, tone, wordCount }`.
      - `POST /api/ai/project-description` accepts `{ title, description, role, techStack, highlights, tone }` and returns `{ description, wordCount }`.
-4. **Tone Casing (`"Professional"` vs `"professional"`):**
-   - `SPEC.md` (`FR-AI-ABOUT-01`) mandates `"Professional" | "Friendly" | "Confident" | "Concise"`, whereas `shared/mock-portfolio.json` uses `"tone": "friendly"` (lowercase).
-   - **Default picked:** API validates exact Title Case (`"Professional"`, `"Friendly"`, `"Confident"`, `"Concise"`). Confirm whether case-insensitive acceptance or lowercase storage in `about.tone` is preferred.
-5. **Optional `tone` on `POST /api/ai/project-description`:**
+4. **Optional `tone` on `POST /api/ai/project-description`:**
    - `SPEC.md` §4.5 says project optimization aligns with `about.tone` if set.
-   - **Default picked:** Accept an optional `tone` field on `POST /api/ai/project-description` (validated against the same 4 tones if provided).
-6. **PDF Magic-Byte & Scanned-PDF Checks:**
+   - **Default picked:** Accept an optional `tone` field on `POST /api/ai/project-description` (validated against the 4 tones in `shared/portfolio.schema.json` if provided).
+5. **PDF Magic-Byte & Scanned-PDF Checks:**
    - `SPEC.md` (`FR-CV-01`) specifies `.pdf` (`application/pdf`) <= 5 MB, and Edge Cases mention scanned image-only PDFs.
    - **Default picked:** Validate `application/pdf` MIME type, `.pdf` extension, non-empty buffer, and `<= 5 MB` in middleware; defer `%PDF-` magic-byte / zero-text scanned-PDF inspection to Part 2 (`502 AI_FAILED` for unreadable/scanned PDFs).
-7. **HTTP Status for `AI_FAILED` on Timeout (>15s):**
+6. **HTTP Status for `AI_FAILED` on Timeout (>15s):**
    - `SPEC.md` (`FR-NFR-01`) sets a 15 s timeout on backend AI/CV calls.
    - **Default picked:** Map both upstream Gemini errors and 15 s timeouts to `502 Bad Gateway` with `code: "AI_FAILED"` so the frontend handles one consistent error code.
-8. **Rate Limiter Behavior in `STUB_MODE=true`:**
+7. **Rate Limiter Behavior in `STUB_MODE=true`:**
    - `SPEC.md` (`FR-NFR-02`) specifies 10 AI/CV requests per IP per hour (`rateLimit.js`).
    - **Default picked:** Bypass `aiRateLimiter` when `STUB_MODE=true` so frontend devs are not locked out while testing (and can trigger 429 anytime via `X-Stub-Fail: AI_RATE_LIMITED`), while enforcing 10 req/hour/IP when `STUB_MODE=false`.
