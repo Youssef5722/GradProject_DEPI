@@ -107,3 +107,26 @@ curl -i -X POST http://localhost:4000/api/ai/about \
     "profile": { "headline": "Junior Full-Stack Developer" }
   }'
 ```
+
+## Deploying (Render)
+
+A Blueprint file is included at [render.yaml](../render.yaml) for deploying the backend as a Render Web Service.
+
+### Render settings
+
+- **Root Directory:** `.` (repository root, required so npm workspaces resolve `@pg/shared`)
+- **Build Command:** `npm ci --omit=dev`
+- **Start Command:** `npm start` (runs `node src/index.js` inside `server/`, reading `PORT` from the environment)
+- **Health Check Path:** `/api/health`
+
+### Required environment variables on Render
+
+| Variable         | Value / Notes                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| `NODE_ENV`       | `production`                                                                              |
+| `STUB_MODE`      | `false`                                                                                   |
+| `GEMINI_API_KEY` | Your Gemini API key (mark as secret in Render Dashboard; never commit to git)             |
+| `GEMINI_MODEL`   | `gemini-3.5-flash-lite`                                                                   |
+| `CORS_ORIGIN`    | Comma-separated allowed origins, e.g. `https://your-app.vercel.app,http://localhost:5173` |
+
+> **Free-tier cold-start note:** Render's free web service spins down after idle periods. The first request after idle can take **~30–60 seconds** while the container wakes up, so the frontend should show a loading indicator on initial `/api/health` or AI/CV requests.

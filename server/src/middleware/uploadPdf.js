@@ -9,6 +9,14 @@ function isPdfFile(file) {
   return hasPdfMime && hasPdfExt;
 }
 
+function hasPdfMagicBytes(buffer) {
+  return (
+    Buffer.isBuffer(buffer) &&
+    buffer.length >= 5 &&
+    buffer.subarray(0, 5).toString('ascii') === '%PDF-'
+  );
+}
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -38,12 +46,12 @@ export function validateUploadedPdf(req, res, next) {
     );
   }
 
-  if (!isPdfFile(req.file)) {
+  if (!isPdfFile(req.file) || !hasPdfMagicBytes(req.file.buffer)) {
     return next(
       new AppError(
         415,
         'UNSUPPORTED_FILE_TYPE',
-        'Only PDF files (.pdf) are supported for CV import.'
+        'Only valid PDF files (.pdf) are supported for CV import.'
       )
     );
   }

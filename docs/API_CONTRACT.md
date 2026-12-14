@@ -34,15 +34,16 @@ All non-2xx responses return JSON in this exact shape (`FR-NFR-09` — plain-Eng
 
 ### 3. Error Codes & HTTP Statuses
 
-| Code                    | HTTP Status | When it is returned                                                                                          |
-| ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
-| `VALIDATION_ERROR`      | `400`       | Missing required fields, invalid JSON, invalid `tone`, insufficient context, empty file, or bad field types. |
-| `NOT_FOUND`             | `404`       | Unknown API route.                                                                                           |
-| `FILE_TOO_LARGE`        | `413`       | Uploaded PDF exceeds 5 MB, or JSON request body exceeds 2 MB.                                                |
-| `UNSUPPORTED_FILE_TYPE` | `415`       | Uploaded file is not a `.pdf` (`application/pdf`).                                                           |
-| `AI_RATE_LIMITED`       | `429`       | Backend rate limit exceeded (60 AI/CV requests per IP per hour in live mode) or upstream Gemini 429 quota.   |
-| `AI_FAILED`             | `502`       | Upstream Gemini request failed, timed out (>15 s), returned unreadable/malformed output, or scanned PDF.     |
-| `INTERNAL_ERROR`        | `500`       | Unexpected server failure.                                                                                   |
+| Code                    | HTTP Status | When it is returned                                                                                           |
+| ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR`      | `400`       | Missing required fields, invalid JSON, invalid `tone`, insufficient context, empty file, or bad field types.  |
+| `NOT_FOUND`             | `404`       | Unknown API route.                                                                                            |
+| `FILE_TOO_LARGE`        | `413`       | Uploaded PDF exceeds 5 MB, or JSON request body exceeds 2 MB.                                                 |
+| `UNSUPPORTED_FILE_TYPE` | `415`       | Uploaded file is not a valid `.pdf` (`application/pdf` with `%PDF-` header).                                  |
+| `CV_UNREADABLE`         | `422`       | Uploaded PDF is blank or scanned/image-only with no extractable text; user should upload a text-based PDF.    |
+| `AI_RATE_LIMITED`       | `429`       | Backend rate limit exceeded (60 AI/CV requests per IP per hour in live mode) or upstream Gemini 429 quota.    |
+| `AI_FAILED`             | `502`       | Upstream Gemini request failed, timed out (>15 s for AI, >30 s for CV), or returned invalid/malformed output. |
+| `INTERNAL_ERROR`        | `500`       | Unexpected server failure.                                                                                    |
 
 ### 4. CORS Rules
 
@@ -573,13 +574,24 @@ _(Note: The actual stub returns the full 12 content sections derived from `share
 }
 ```
 
-**`415 Unsupported Media Type` (`UNSUPPORTED_FILE_TYPE`) — non-PDF file:**
+**`415 Unsupported Media Type` (`UNSUPPORTED_FILE_TYPE`) — non-PDF file or invalid `%PDF-` header:**
 
 ```json
 {
   "error": {
     "code": "UNSUPPORTED_FILE_TYPE",
-    "message": "Only PDF files (.pdf) are supported for CV import."
+    "message": "Only valid PDF files (.pdf) are supported for CV import."
+  }
+}
+```
+
+**`422 Unprocessable Entity` (`CV_UNREADABLE`) — blank or scanned image-only PDF:**
+
+```json
+{
+  "error": {
+    "code": "CV_UNREADABLE",
+    "message": "This PDF appears to be blank or scanned as an image with no readable text. Please upload a text-based PDF."
   }
 }
 ```
@@ -595,7 +607,7 @@ _(Note: The actual stub returns the full 12 content sections derived from `share
 }
 ```
 
-**`502 Bad Gateway` (`AI_FAILED`) — extraction failed, scanned PDF, or timeout:**
+**`502 Bad Gateway` (`AI_FAILED`) — extraction failed or timeout (>30 s):**
 
 ```json
 {
@@ -620,7 +632,7 @@ _(Note: The actual stub returns the full 12 content sections derived from `share
 #### Notes for Frontend
 
 - **Client-side pre-checks (`FR-CV-01`):** Reject non-`.pdf` files and files `> 5 MB` in the browser before uploading.
-- **Loading & cancel (`FR-CV-02`):** Expect 1.5–2 s in stub mode and up to 15 s in real Gemini mode. Use `AbortController` so the user can cancel mid-upload cleanly without modifying their draft.
+- **Loading & cancel (`FR-CV-02`):** Expect 1.5–2 s in stub mode and up to 30 s in real Gemini mode. Use `AbortController` so the user can cancel mid-upload cleanly without modifying their draft. If `422 CV_UNREADABLE` is returned, show the message prompting the user to upload a text-based PDF or enter details manually.
 - **Mandatory review screen (`FR-CV-04..06`):** Do not merge directly into the draft. Present per-item checkboxes + `"overwrite"` toggle for non-empty single fields (`profile.*`, `about`), warn on duplicate `company + role`, `projects[].title`, or `institution + degree`, and update `meta.dataSource` to `"cv"` (if empty draft) or `"mixed"` (if manual data existed).
 - **On failure:** Leave existing draft untouched (`FR-NFR-03`) and offer retry or manual entry.
 
@@ -645,11 +657,10 @@ The following details were missing or ambiguous in `docs/SPEC.md` and were resol
    - `SPEC.md` §4.5 says project optimization aligns with `about.tone` if set.
    - **Default picked:** Accept an optional `tone` field on `POST /api/ai/project-description` (validated against the 4 tones in `shared/portfolio.schema.json` if provided).
 5. **PDF Magic-Byte & Scanned-PDF Checks:**
-   - `SPEC.md` (`FR-CV-01`) specifies `.pdf` (`application/pdf`) <= 5 MB, and Edge Cases mention scanned image-only PDFs.
-   - **Default picked:** Validate `application/pdf` MIME type, `.pdf` extension, non-empty buffer, and `<= 5 MB` in middleware; defer `%PDF-` magic-byte / zero-text scanned-PDF inspection to Part 2 (`502 AI_FAILED` for unreadable/scanned PDFs).
-6. **HTTP Status for `AI_FAILED` on Timeout (>15s):**
-   - `SPEC.md` (`FR-NFR-01`) sets a 15 s timeout on backend AI/CV calls.
-   - **Default picked:** Map both upstream Gemini errors and 15 s timeouts to `502 Bad Gateway` with `code: "AI_FAILED"` so the frontend handles one consistent error code.
+   - **Resolved in Part 2:** Middleware verifies `%PDF-` magic bytes (`415 UNSUPPORTED_FILE_TYPE`), and empty/scanned PDFs with zero extracted fields return `422 CV_UNREADABLE`.
+6. **HTTP Status for `AI_FAILED` on Timeout:**
+   - `SPEC.md` (`FR-NFR-01`) sets a 15 s timeout on AI text calls (and 30 s is configured for PDF CV extraction).
+   - **Default picked:** Map upstream Gemini errors and timeouts to `502 Bad Gateway` with `code: "AI_FAILED"` so the frontend handles one consistent error code.
 7. **Rate Limiter Behavior in `STUB_MODE=true`:**
    - `SPEC.md` (`FR-NFR-02`) specifies per-IP hourly rate limiting (`rateLimit.js`), raised to 60 requests per IP per hour in live mode for smooth usage behind shared NAT/proxies.
    - **Default picked:** Bypass `aiRateLimiter` when `STUB_MODE=true` so frontend devs are not locked out while testing (and can trigger 429 anytime via `X-Stub-Fail: AI_RATE_LIMITED`), while enforcing 60 req/hour/IP when `STUB_MODE=false`.

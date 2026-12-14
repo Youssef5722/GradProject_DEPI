@@ -1,10 +1,22 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
-import { AI_TIMEOUT_MS, GEMINI_API_KEY, GEMINI_MODEL, STUB_MODE } from '../config/env.js';
+import {
+  AI_TIMEOUT_MS,
+  CV_TIMEOUT_MS,
+  GEMINI_API_KEY,
+  GEMINI_MODEL,
+  STUB_MODE,
+} from '../config/env.js';
 import { buildAboutPrompt } from '../prompts/about.prompt.js';
+import { buildCvExtractPrompt } from '../prompts/cvExtract.prompt.js';
 import { buildProjectDescriptionPrompt } from '../prompts/projectDescription.prompt.js';
 import { AppError } from '../utils/AppError.js';
-import { validateCvPayload, validateFullPortfolioPayload } from '../utils/cvSchemaValidator.js';
+import {
+  getGeminiCvResponseSchema,
+  validateCvPayload,
+  validateFullPortfolioPayload,
+} from '../utils/cvSchemaValidator.js';
 
 const mockPortfolio = JSON.parse(
   readFileSync(new URL('../../../shared/mock-portfolio.json', import.meta.url), 'utf8')
@@ -18,9 +30,30 @@ const PROJECT_FAILURE_MESSAGE =
   'Could not optimize this project description right now. Please retry or edit it manually.';
 const PROJECT_RATE_LIMIT_MESSAGE =
   'Too many AI requests. Please wait a bit before trying again, or edit the description manually.';
+const CV_FAILURE_MESSAGE =
+  'Could not extract data from this PDF. You can try another PDF or continue manually.';
+const CV_RATE_LIMIT_MESSAGE =
+  'Too many CV extraction requests. Please wait a bit before trying again, or enter your details manually.';
+const CV_UNREADABLE_MESSAGE =
+  'This PDF appears to be blank or scanned as an image with no readable text. Please upload a text-based PDF.';
 
 const ABOUT_MAX_CHARS = 1200;
 const PROJECT_MAX_CHARS = 900;
+
+const CV_ARRAY_KEYS = [
+  'skills',
+  'experience',
+  'education',
+  'projects',
+  'certificates',
+  'languages',
+  'awards',
+  'volunteering',
+  'interests',
+  'links',
+];
+
+const NULLABLE_DATE_KEYS = new Set(['endDate', 'expiryDate']);
 
 let geminiClient = null;
 
@@ -31,22 +64,29 @@ function getGeminiClient() {
   return geminiClient;
 }
 
+function getThinkingConfig() {
+  if (GEMINI_MODEL.includes('3.6')) {
+    return { thinkingBudget: 0 };
+  }
+  return {
+    thinkingLevel: GEMINI_MODEL.includes('3.8') ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL,
+  };
+}
+
 const STUB_FAIL_MAP = {
   AI_FAILED: {
     status: 502,
     code: 'AI_FAILED',
     aboutMessage: ABOUT_FAILURE_MESSAGE,
     projectMessage: PROJECT_FAILURE_MESSAGE,
-    cvMessage:
-      'Could not extract data from this PDF. You can try another PDF or continue manually.',
+    cvMessage: CV_FAILURE_MESSAGE,
   },
   AI_RATE_LIMITED: {
     status: 429,
     code: 'AI_RATE_LIMITED',
     aboutMessage: ABOUT_RATE_LIMIT_MESSAGE,
     projectMessage: PROJECT_RATE_LIMIT_MESSAGE,
-    cvMessage:
-      'Too many CV extraction requests. Please wait a bit before trying again, or enter your details manually.',
+    cvMessage: CV_RATE_LIMIT_MESSAGE,
   },
   INTERNAL_ERROR: {
     status: 500,
@@ -154,33 +194,17 @@ function isRateLimitError(err) {
   );
 }
 
-async function callGeminiText({
-  systemInstruction,
-  contents,
-  timeoutMs,
-  temperature,
-  maxOutputTokens,
-  failureMessage,
-  rateLimitMessage,
-}) {
+async function runGeminiRequest({ contents, config, timeoutMs, failureMessage, rateLimitMessage }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-  const thinkingConfig = GEMINI_MODEL.includes('3.6')
-    ? { thinkingBudget: 0 }
-    : {
-        thinkingLevel: GEMINI_MODEL.includes('3.8') ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL,
-      };
 
   try {
     const response = await getGeminiClient().models.generateContent({
       model: GEMINI_MODEL,
       contents,
       config: {
-        systemInstruction,
-        temperature,
-        maxOutputTokens,
-        thinkingConfig,
+        ...config,
+        thinkingConfig: getThinkingConfig(),
         abortSignal: controller.signal,
       },
     });
@@ -196,12 +220,158 @@ async function callGeminiText({
       throw new AppError(429, 'AI_RATE_LIMITED', rateLimitMessage);
     }
 
-    // Log status/name only so API keys or upstream request payloads never enter logs.
+    // Log status/name only so API keys, CV data, or upstream payloads never enter logs.
     console.error('[ai.service] Upstream Gemini error:', err?.status || err?.name || 'Error');
     throw new AppError(502, 'AI_FAILED', failureMessage);
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function callGeminiText({
+  systemInstruction,
+  contents,
+  timeoutMs,
+  temperature,
+  maxOutputTokens,
+  failureMessage,
+  rateLimitMessage,
+}) {
+  return runGeminiRequest({
+    contents,
+    config: {
+      systemInstruction,
+      temperature,
+      maxOutputTokens,
+    },
+    timeoutMs,
+    failureMessage,
+    rateLimitMessage,
+  });
+}
+
+function cleanOptionalFields(value, keyName = '') {
+  if (value === null) {
+    return NULLABLE_DATE_KEYS.has(keyName) ? null : undefined;
+  }
+
+  if (typeof value === 'string') {
+    const stripped = stripFormatting(value);
+    if (!stripped) {
+      return NULLABLE_DATE_KEYS.has(keyName) ? null : undefined;
+    }
+    return stripped;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => cleanOptionalFields(item)).filter((item) => item !== undefined);
+  }
+
+  if (typeof value === 'object') {
+    const cleaned = {};
+    for (const [k, v] of Object.entries(value)) {
+      const nextVal = cleanOptionalFields(v, k);
+      if (nextVal !== undefined) {
+        cleaned[k] = nextVal;
+      }
+    }
+    if (keyName === 'location' && !cleaned.city && !cleaned.country) {
+      return undefined;
+    }
+    return cleaned;
+  }
+
+  return value;
+}
+
+function ensureListItemIds(items, prefix) {
+  if (!Array.isArray(items)) return items;
+  return items.map((item, idx) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+    return {
+      ...item,
+      id: item.id || `${prefix}-${idx + 1}-${randomUUID().slice(0, 8)}`,
+    };
+  });
+}
+
+function normalizeExtractedCv(rawParsed) {
+  const cleaned = cleanOptionalFields(rawParsed);
+  if (!cleaned || typeof cleaned !== 'object' || Array.isArray(cleaned)) {
+    return null;
+  }
+
+  const normalized = { ...cleaned };
+
+  for (const key of CV_ARRAY_KEYS) {
+    if (!Array.isArray(normalized[key])) {
+      normalized[key] = [];
+    }
+  }
+
+  if (normalized.profile && typeof normalized.profile === 'object') {
+    delete normalized.profile.photoUrl;
+  }
+
+  if (normalized.about && typeof normalized.about === 'object' && normalized.about.text) {
+    normalized.about = {
+      text: normalized.about.text,
+      source: 'manual',
+    };
+  } else {
+    delete normalized.about;
+  }
+
+  normalized.skills = ensureListItemIds(normalized.skills, 'skill-grp').map((group) => {
+    if (!group || typeof group !== 'object') return group;
+    return {
+      ...group,
+      items: ensureListItemIds(group.items, 'skill'),
+    };
+  });
+  normalized.experience = ensureListItemIds(normalized.experience, 'exp');
+  normalized.education = ensureListItemIds(normalized.education, 'edu');
+  normalized.projects = ensureListItemIds(normalized.projects, 'proj').map((project) => {
+    if (!project || typeof project !== 'object') return project;
+    const copy = { ...project, descriptionSource: 'manual' };
+    delete copy.imageUrl;
+    return copy;
+  });
+  normalized.certificates = ensureListItemIds(normalized.certificates, 'cert');
+  normalized.languages = ensureListItemIds(normalized.languages, 'lang');
+  normalized.awards = ensureListItemIds(normalized.awards, 'award');
+  normalized.volunteering = ensureListItemIds(normalized.volunteering, 'vol');
+  normalized.links = ensureListItemIds(normalized.links, 'link');
+
+  return normalized;
+}
+
+function parseJsonResponse(rawText) {
+  const trimmed = String(rawText || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
+  return JSON.parse(trimmed);
+}
+
+function isExtractedCvEmpty(payload) {
+  const profile = payload.profile || {};
+  const hasProfileData = Boolean(
+    profile.fullName ||
+    profile.headline ||
+    profile.email ||
+    profile.phone ||
+    profile.website ||
+    profile.availability ||
+    profile.location?.city ||
+    profile.location?.country
+  );
+  const hasAboutData = Boolean(payload.about?.text);
+  const hasListData = CV_ARRAY_KEYS.some(
+    (key) => Array.isArray(payload[key]) && payload[key].length > 0
+  );
+
+  return !hasProfileData && !hasAboutData && !hasListData;
 }
 
 function formatList(items) {
@@ -427,20 +597,79 @@ export async function optimizeProjectDescription(input, { stubFail } = {}) {
 }
 
 export async function extractPortfolioFromCv(file, { stubFail } = {}) {
-  if (!STUB_MODE) {
-    // TODO(phase-b): Send file.buffer (application/pdf) to Gemini with CV_TIMEOUT_MS (30s)
-    // and structured output in Phase B.
-    throw new AppError(
-      502,
-      'AI_FAILED',
-      'CV extraction in live mode is scheduled for Phase B. Set STUB_MODE=true to test the stub.'
-    );
+  if (STUB_MODE) {
+    await simulateAiLatency();
+    maybeThrowStubFail(stubFail, 'cv');
+
+    // Ensure in-memory buffer reference is not retained beyond extraction.
+    void file?.size;
+    return buildStubCvPayload();
   }
 
-  await simulateAiLatency();
-  maybeThrowStubFail(stubFail, 'cv');
+  const pdfBase64 = file.buffer.toString('base64');
+  const responseJsonSchema = getGeminiCvResponseSchema();
+  const deadline = Date.now() + CV_TIMEOUT_MS;
+  let lastValidationErrors = null;
 
-  // Ensure in-memory buffer reference is not retained beyond extraction.
-  void file?.size;
-  return buildStubCvPayload();
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) {
+      throw new AppError(502, 'AI_FAILED', CV_FAILURE_MESSAGE);
+    }
+
+    const { systemInstruction, instructionText } = buildCvExtractPrompt({
+      validationErrors: lastValidationErrors,
+    });
+
+    const rawText = await runGeminiRequest({
+      contents: [
+        {
+          inlineData: {
+            mimeType: 'application/pdf',
+            data: pdfBase64,
+          },
+        },
+        instructionText,
+      ],
+      config: {
+        systemInstruction,
+        temperature: 0.1,
+        maxOutputTokens: 4096,
+        responseMimeType: 'application/json',
+        responseJsonSchema,
+      },
+      timeoutMs: remainingMs,
+      failureMessage: CV_FAILURE_MESSAGE,
+      rateLimitMessage: CV_RATE_LIMIT_MESSAGE,
+    });
+
+    let parsed;
+    try {
+      parsed = parseJsonResponse(rawText);
+    } catch {
+      lastValidationErrors = [{ message: 'Response must be valid JSON matching the schema.' }];
+      continue;
+    }
+
+    const normalized = normalizeExtractedCv(parsed);
+    if (!normalized) {
+      lastValidationErrors = [{ message: 'Top-level JSON value must be an object.' }];
+      continue;
+    }
+
+    const validation = validateCvPayload(normalized);
+    if (!validation.valid) {
+      lastValidationErrors = validation.errors;
+      continue;
+    }
+
+    if (isExtractedCvEmpty(normalized)) {
+      throw new AppError(422, 'CV_UNREADABLE', CV_UNREADABLE_MESSAGE);
+    }
+
+    return normalized;
+  }
+
+  console.error('[ai.service] CV extraction failed schema validation after retry.');
+  throw new AppError(502, 'AI_FAILED', CV_FAILURE_MESSAGE);
 }
