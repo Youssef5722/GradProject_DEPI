@@ -40,13 +40,13 @@ All non-2xx responses return JSON in this exact shape (`FR-NFR-09` — plain-Eng
 | `NOT_FOUND`             | `404`       | Unknown API route.                                                                                           |
 | `FILE_TOO_LARGE`        | `413`       | Uploaded PDF exceeds 5 MB, or JSON request body exceeds 2 MB.                                                |
 | `UNSUPPORTED_FILE_TYPE` | `415`       | Uploaded file is not a `.pdf` (`application/pdf`).                                                           |
-| `AI_RATE_LIMITED`       | `429`       | Backend rate limit exceeded (10 AI/CV requests per IP per hour in real mode) or upstream Gemini 429 quota.   |
+| `AI_RATE_LIMITED`       | `429`       | Backend rate limit exceeded (60 AI/CV requests per IP per hour in live mode) or upstream Gemini 429 quota.   |
 | `AI_FAILED`             | `502`       | Upstream Gemini request failed, timed out (>15 s), returned unreadable/malformed output, or scanned PDF.     |
 | `INTERNAL_ERROR`        | `500`       | Unexpected server failure.                                                                                   |
 
 ### 4. CORS Rules
 
-- Allowed origin: configured via `CORS_ORIGIN` in `server/.env` (defaults to `http://localhost:5173`).
+- Allowed origin(s): configured via `CORS_ORIGIN` in `server/.env` as a single origin or comma-separated list (defaults to `http://localhost:5173`).
 - Allowed methods: `GET`, `POST`, `OPTIONS`.
 - Allowed headers: `Content-Type`, `X-Stub-Fail`.
 - Exposed headers: `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` (`draft-7` standard rate-limit headers).
@@ -85,6 +85,7 @@ Checks that the backend server is up and reports schema version and stub mode st
 ```json
 {
   "status": "ok",
+  "mode": "stub",
   "schemaVersion": "0.1",
   "stubMode": true,
   "time": "2026-12-11T22:00:00.000Z"
@@ -650,5 +651,5 @@ The following details were missing or ambiguous in `docs/SPEC.md` and were resol
    - `SPEC.md` (`FR-NFR-01`) sets a 15 s timeout on backend AI/CV calls.
    - **Default picked:** Map both upstream Gemini errors and 15 s timeouts to `502 Bad Gateway` with `code: "AI_FAILED"` so the frontend handles one consistent error code.
 7. **Rate Limiter Behavior in `STUB_MODE=true`:**
-   - `SPEC.md` (`FR-NFR-02`) specifies 10 AI/CV requests per IP per hour (`rateLimit.js`).
-   - **Default picked:** Bypass `aiRateLimiter` when `STUB_MODE=true` so frontend devs are not locked out while testing (and can trigger 429 anytime via `X-Stub-Fail: AI_RATE_LIMITED`), while enforcing 10 req/hour/IP when `STUB_MODE=false`.
+   - `SPEC.md` (`FR-NFR-02`) specifies per-IP hourly rate limiting (`rateLimit.js`), raised to 60 requests per IP per hour in live mode for smooth usage behind shared NAT/proxies.
+   - **Default picked:** Bypass `aiRateLimiter` when `STUB_MODE=true` so frontend devs are not locked out while testing (and can trigger 429 anytime via `X-Stub-Fail: AI_RATE_LIMITED`), while enforcing 60 req/hour/IP when `STUB_MODE=false`.

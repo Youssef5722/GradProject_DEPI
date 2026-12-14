@@ -8,6 +8,7 @@
     "start": "node src/index.js"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "@pg/shared": "*",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",

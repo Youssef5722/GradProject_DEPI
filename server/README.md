@@ -22,12 +22,13 @@ By default the server listens on `http://localhost:4000` with `STUB_MODE=true` (
 
 ### Environment variables
 
-| Variable         | Default                 | Description                                              |
-| ---------------- | ----------------------- | -------------------------------------------------------- |
-| `PORT`           | `4000`                  | HTTP port for the Express server                         |
-| `STUB_MODE`      | `true`                  | When `true`, AI/CV endpoints return stubbed responses    |
-| `CORS_ORIGIN`    | `http://localhost:5173` | Allowed origin for CORS requests (Vite dev server)       |
-| `GEMINI_API_KEY` | `""`                    | Server-side Gemini API key (used when `STUB_MODE=false`) |
+| Variable         | Default                 | Description                                                       |
+| ---------------- | ----------------------- | ----------------------------------------------------------------- |
+| `PORT`           | `4000`                  | HTTP port for the Express server                                  |
+| `STUB_MODE`      | `true`                  | When `true`, AI/CV endpoints return stubbed responses             |
+| `CORS_ORIGIN`    | `http://localhost:5173` | Allowed CORS origin(s), comma-separated (Vite dev + deployed URL) |
+| `GEMINI_API_KEY` | `""`                    | Server-side Gemini API key (required when `STUB_MODE=false`)      |
+| `GEMINI_MODEL`   | `gemini-3.5-flash-lite` | Gemini model ID used when `STUB_MODE=false`                       |
 
 ## Testing the stub with curl
 
