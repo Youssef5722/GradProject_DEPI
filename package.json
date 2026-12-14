@@ -11,6 +11,7 @@
     "dev": "concurrently -n client,server -c cyan,green \"npm run dev:client\" \"npm run dev:server\"",
     "dev:client": "npm --workspace=client run dev",
     "dev:server": "npm --workspace=server run dev",
+    "start": "npm --workspace=server start",
     "build": "npm --workspace=client run build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
