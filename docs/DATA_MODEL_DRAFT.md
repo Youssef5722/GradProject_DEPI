@@ -71,11 +71,11 @@ Legend: **R** = required for publish, **O** = optional.
 
 ### 3.3 `about`
 
-| Field    | Type                                  | R/O | Notes                                                         |
-| -------- | ------------------------------------- | --- | ------------------------------------------------------------- |
-| `text`   | string                                | R   | The About Me paragraph(s)                                     |
-| `source` | `"manual"` \| `"ai"` \| `"ai-edited"` | R   | Whether AI wrote it                                           |
-| `tone`   | string                                | O   | Tone chosen when generating (e.g. "professional", "friendly") |
+| Field    | Type                                                             | R/O | Notes                       |
+| -------- | ---------------------------------------------------------------- | --- | --------------------------- |
+| `text`   | string                                                           | R   | The About Me paragraph(s)   |
+| `source` | `"manual"` \| `"ai"` \| `"ai-edited"`                            | R   | Whether AI wrote it         |
+| `tone`   | `"Professional"` \| `"Friendly"` \| `"Confident"` \| `"Concise"` | O   | Tone chosen when generating |
 
 ### 3.4 `skills[]` — grouped
 

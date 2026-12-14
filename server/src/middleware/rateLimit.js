@@ -1,10 +1,17 @@
 import rateLimit from 'express-rate-limit';
+import { STUB_MODE } from '../config/env.js';
 
-// Will protect the AI routes (10 requests / hour per IP) once AI endpoints are added.
+// Protects AI/CV routes (10 requests / hour per IP) when running against real Gemini.
 export const aiRateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: { error: { message: 'Too many requests, please try again later.' } },
+  skip: () => STUB_MODE,
+  message: {
+    error: {
+      code: 'AI_RATE_LIMITED',
+      message: 'Too many AI requests. Please wait a bit before trying again.',
+    },
+  },
 });

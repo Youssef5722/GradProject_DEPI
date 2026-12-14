@@ -147,7 +147,8 @@
         },
         "tone": {
           "type": "string",
-          "description": "Tone chosen when generating (e.g. \"professional\", \"friendly\")."
+          "enum": ["Professional", "Friendly", "Confident", "Concise"],
+          "description": "Tone chosen when generating (\"Professional\", \"Friendly\", \"Confident\", or \"Concise\")."
         }
       }
     },
