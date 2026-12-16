@@ -1,0 +1,259 @@
+
+import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import { getErrorMessage } from '../api/errors.js';
+import { extractCv } from '../api/cv.js';
+
+export default function CvUploadPage() {
+  const navigate = useNavigate();
+  const fileInputRef = useRef(null);
+
+  const [file, setFile] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [loadingMessage, setLoadingMessage] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
+
+  // Validate selected PDF
+  const validateFile = (selectedFile) => {
+    setError('');
+
+    if (!selectedFile) return;
+
+    const isPdf =
+      selectedFile.type === 'application/pdf' &&
+      selectedFile.name.toLowerCase().endsWith('.pdf');
+
+    if (!isPdf) {
+      setFile(null);
+      setError('Please select a valid PDF file.');
+      return;
+    }
+
+    setFile(selectedFile);
+  };
+
+  // Browse file
+  const handleFileChange = (event) => {
+    validateFile(event.target.files?.[0]);
+
+    // Allow selecting the same file again
+    event.target.value = '';
+  };
+
+  // Drag and Drop
+  const handleDragOver = (event) => {
+    event.preventDefault();
+    if (!loading) setIsDragging(true);
+  };
+
+  const handleDragLeave = (event) => {
+    event.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setIsDragging(false);
+
+    if (loading) return;
+
+    const droppedFile = event.dataTransfer.files?.[0];
+    validateFile(droppedFile);
+  };
+
+  // Upload and extract CV
+  const handleUpload = async () => {
+    if (!file) {
+      setError('Please select your CV first.');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setLoadingMessage('Reading your experience...');
+
+    const messageTimer = setTimeout(() => {
+      setLoadingMessage('Finding your projects and skills...');
+    }, 2000);
+
+    try {
+      const result = await extractCv(file);
+
+      if (!result) {
+        throw new Error('No data was extracted from your CV.');
+      }
+
+      // Navigate only once after successful extraction
+      navigate('/review-cv', {
+        state: {
+          cvData: result,
+        },
+      });
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      clearTimeout(messageTimer);
+      setLoading(false);
+      setLoadingMessage('');
+    }
+  };
+
+  // Try again
+  const handleTryAgain = () => {
+    setError('');
+    setLoadingMessage('');
+  };
+
+  // Fill manually
+  const handleFillManually = () => {
+    navigate('/templates');
+  };
+
+  return (
+    <main className="container py-5">
+      <div className="mx-auto" style={{ maxWidth: '650px' }}>
+        <h1 className="mb-2">Upload Your CV</h1>
+
+        <p className="text-muted">
+          Upload your PDF CV and let PortfolioGenie extract
+          your information automatically.
+        </p>
+
+        {/* Drag and Drop Area */}
+        <div
+          className={`cv-dropzone mt-4 p-5 text-center rounded ${
+            isDragging ? 'cv-dropzone-active' : ''
+          }`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          style={{
+            border: '2px dashed #0d9488',
+            background: isDragging ? '#f0fdfa' : '#f9fafb',
+            borderRadius: '12px',
+            cursor: loading ? 'not-allowed' : 'pointer',
+          }}
+          onClick={() => {
+            if (!loading) fileInputRef.current?.click();
+          }}
+        >
+          <div className="mb-3">
+            <span style={{ fontSize: '40px' }}>📄</span>
+          </div>
+
+          <h5>Drag & Drop your CV here</h5>
+
+          <p className="text-muted mb-3">
+            Or choose a PDF file from your device
+          </p>
+
+          <button
+            type="button"
+            className="btn btn-outline-primary"
+            disabled={loading}
+            onClick={(event) => {
+              event.stopPropagation();
+              fileInputRef.current?.click();
+            }}
+          >
+            Browse PDF
+          </button>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,application/pdf"
+            onChange={handleFileChange}
+            disabled={loading}
+            hidden
+          />
+
+          <p className="small text-muted mt-3 mb-0">
+            PDF files only
+          </p>
+        </div>
+
+        {/* Selected File */}
+        {file && (
+          <div className="alert alert-light border mt-3 d-flex justify-content-between align-items-center">
+            <div>
+              <strong>Selected file:</strong>
+              <p className="mb-0">{file.name}</p>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-danger"
+              disabled={loading}
+              onClick={() => {
+                setFile(null);
+                setError('');
+              }}
+            >
+              Remove
+            </button>
+          </div>
+        )}
+
+        {/* Loading State */}
+        {loading && (
+          <div className="alert alert-info mt-3">
+            <div className="d-flex align-items-center gap-2">
+              <div
+                className="spinner-border spinner-border-sm"
+                role="status"
+              />
+
+              <strong>{loadingMessage}</strong>
+            </div>
+
+            <p className="mb-0 mt-2 small">
+              Please wait while we analyze your CV.
+            </p>
+          </div>
+        )}
+
+        {/* Error State */}
+        {error && !loading && (
+          <div className="alert alert-danger mt-3" role="alert">
+            <strong>Upload failed</strong>
+            <p className="mb-3">{error}</p>
+
+            <button
+              type="button"
+              className="btn btn-outline-danger me-2"
+              onClick={handleTryAgain}
+            >
+              Try Again
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={handleFillManually}
+            >
+              Fill Manually
+            </button>
+          </div>
+        )}
+
+        {/* Upload Button */}
+        <button
+          type="button"
+          className="btn btn-primary w-100 mt-3"
+          onClick={handleUpload}
+          disabled={!file || loading}
+        >
+          {loading ? 'Analyzing CV...' : 'Upload and Extract CV'}
+        </button>
+
+        <p className="text-muted text-center small mt-3">
+          Your extracted information will be available for
+          review before being added to your portfolio.
+        </p>
+      </div>
+    </main>
+  );
+}
