@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SCHEMA_VERSION } from '@pg/shared';
+import { getHealth, isApiError } from '../api/index.js';
 
 export default function HomePage() {
   const [health, setHealth] = useState('loading...');
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
+    const controller = new AbortController();
+
+    getHealth({ signal: controller.signal })
       .then((data) => setHealth(data.status))
-      .catch(() => setHealth('unreachable'));
+      .catch((err) => {
+        if (isApiError(err) && err.code === 'CANCELLED') return;
+        setHealth('unreachable');
+      });
+
+    return () => controller.abort();
   }, []);
 
   return (
