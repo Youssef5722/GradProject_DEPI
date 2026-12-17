@@ -1,4 +1,6 @@
 
+import { useId } from 'react';
+
 export default function DateRange({
   startDate = '',
   endDate = '',
@@ -7,6 +9,11 @@ export default function DateRange({
   error = '',
   disabled = false,
 }) {
+  const baseId = useId();
+  const startDateId = `${baseId}-startDate`;
+  const endDateId = `${baseId}-endDate`;
+  const isCurrentId = `${baseId}-isCurrent`;
+
   function handleChange(field, value) {
     onChange?.({
       startDate,
@@ -28,12 +35,12 @@ export default function DateRange({
     <div className="mb-3">
       <div className="row g-3">
         <div className="col-12 col-md-6">
-          <label htmlFor="startDate" className="form-label">
+          <label htmlFor={startDateId} className="form-label">
             From
           </label>
 
           <input
-            id="startDate"
+            id={startDateId}
             type="month"
             className="form-control"
             value={startDate ?? ''}
@@ -45,12 +52,12 @@ export default function DateRange({
         </div>
 
         <div className="col-12 col-md-6">
-          <label htmlFor="endDate" className="form-label">
+          <label htmlFor={endDateId} className="form-label">
             To
           </label>
 
           <input
-            id="endDate"
+            id={endDateId}
             type="month"
             className="form-control"
             value={endDate ?? ''}
@@ -64,7 +71,7 @@ export default function DateRange({
 
       <div className="form-check mt-3">
         <input
-          id="isCurrent"
+          id={isCurrentId}
           type="checkbox"
           className="form-check-input"
           checked={isCurrent}
@@ -74,7 +81,7 @@ export default function DateRange({
           disabled={disabled}
         />
 
-        <label htmlFor="isCurrent" className="form-check-label">
+        <label htmlFor={isCurrentId} className="form-check-label">
           Present
         </label>
       </div>
