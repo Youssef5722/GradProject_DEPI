@@ -1,0 +1,46 @@
+.tpl-dark-terminal {
+  --pg-primary: #16a34a;
+  --pg-on-primary: #ffffff;
+  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) 12%, transparent);
+  --pg-primary-border: color-mix(in srgb, var(--pg-primary) 34%, var(--pg-border));
+  --pg-accent-ink: color-mix(in srgb, var(--pg-primary) 80%, #000000);
+  --pg-secondary: #1e293b;
+  --pg-bg: #f8fafc;
+  --pg-surface: #ffffff;
+  --pg-surface-alt: #f1f5f9;
+  --pg-text: #0f172a;
+  --pg-text-muted: #475569;
+  --pg-border: #cbd5e1;
+  --pg-radius: 6px;
+  --pg-font-heading: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pg-font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+}
+
+.tpl-dark-terminal[data-theme='dark'] {
+  --pg-bg: #0b1118;
+  --pg-surface: #111b24;
+  --pg-surface-alt: #182633;
+  --pg-text: #e2e8f0;
+  --pg-text-muted: #94a3b8;
+  --pg-border: #243647;
+  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) 18%, transparent);
+  --pg-accent-ink: color-mix(in srgb, var(--pg-primary) 75%, #ffffff);
+}
+
+.tpl-dark-terminal .pg-nav {
+  border-bottom: 2px solid var(--pg-primary-border);
+}
+
+.tpl-dark-terminal .pg-brand::before {
+  content: '~/';
+  color: var(--pg-accent-ink);
+}
+
+.tpl-dark-terminal .pg-section-title::before {
+  content: '> ';
+  color: var(--pg-accent-ink);
+}
+
+.tpl-dark-terminal .pg-card {
+  border-left: 3px solid var(--pg-primary);
+}

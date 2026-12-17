@@ -1,0 +1,42 @@
+.tpl-editorial {
+  --pg-primary: #b45309;
+  --pg-on-primary: #ffffff;
+  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) 12%, transparent);
+  --pg-primary-border: color-mix(in srgb, var(--pg-primary) 30%, var(--pg-border));
+  --pg-accent-ink: color-mix(in srgb, var(--pg-primary) 82%, #000000);
+  --pg-secondary: #292524;
+  --pg-bg: #faf7f2;
+  --pg-surface: #f4efe6;
+  --pg-surface-alt: #eae2d4;
+  --pg-text: #1c1917;
+  --pg-text-muted: #57534e;
+  --pg-border: #d6cbb9;
+  --pg-radius: 2px;
+  --pg-font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --pg-font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+.tpl-editorial[data-theme='dark'] {
+  --pg-bg: #161412;
+  --pg-surface: #1f1c19;
+  --pg-surface-alt: #2a2520;
+  --pg-text: #f5f0e8;
+  --pg-text-muted: #c7bfb2;
+  --pg-border: #3a332b;
+  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) 20%, transparent);
+  --pg-accent-ink: color-mix(in srgb, var(--pg-primary) 75%, #ffffff);
+}
+
+.tpl-editorial .pg-hero {
+  border-bottom: 1px solid var(--pg-border);
+}
+
+.tpl-editorial .pg-section-title {
+  letter-spacing: 0.01em;
+  border-bottom: 1px solid var(--pg-primary-border);
+  padding-bottom: 8px;
+}
+
+.tpl-editorial .pg-avatar {
+  border-radius: 4px;
+}
