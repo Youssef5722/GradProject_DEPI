@@ -25,7 +25,7 @@ export default function HomePage() {
       <p>
         Server health: {health} | Schema version: {SCHEMA_VERSION}
       </p>
-      <Link to="/builder/template">Go to Builder</Link>
+      <Link to="/builder/basics">Go to Builder</Link>
     </main>
   );
 }
