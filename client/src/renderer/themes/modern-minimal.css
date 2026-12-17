@@ -1,3 +1,5 @@
+/* Modern Minimal — Swiss two-column rail layout & crisp geometric sans */
+
 .tpl-modern-minimal {
   --pg-primary: #2563eb;
   --pg-on-primary: #ffffff;
@@ -31,8 +33,37 @@
   background-color: var(--pg-surface);
 }
 
+.tpl-modern-minimal .pg-hero {
+  gap: 36px;
+}
+
+.tpl-modern-minimal .pg-avatar {
+  width: 120px;
+  height: 120px;
+}
+
 .tpl-modern-minimal .pg-section-title {
   display: inline-block;
   padding-bottom: 6px;
   border-bottom: 2px solid var(--pg-primary);
+}
+
+@media (min-width: 860px) {
+  .tpl-modern-minimal .pg-section-grid {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+  }
+
+  .tpl-modern-minimal .pg-section-head {
+    position: sticky;
+    top: 24px;
+  }
+
+  .tpl-modern-minimal .pg-section-title {
+    margin-bottom: 0;
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
 }
