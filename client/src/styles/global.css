@@ -176,13 +176,6 @@ header .container {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-/* Sections */
-
-section {
-  padding-top: 40px;
-  padding-bottom: 40px;
-}
-
 /* Utility classes */
 
 .text-primary-custom {
