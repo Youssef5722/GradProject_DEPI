@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 export default function ListEditor({
   title,
@@ -12,6 +12,7 @@ export default function ListEditor({
   emptyMessage = 'No items added yet.',
   initialValue = {},
 }) {
+  const formRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [formValue, setFormValue] = useState(initialValue);
@@ -34,8 +35,10 @@ export default function ListEditor({
     setFormValue(initialValue);
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  function saveItem() {
+    if (formRef.current && !formRef.current.reportValidity()) {
+      return;
+    }
 
     if (editingItem) {
       onUpdate?.(editingItem.id, formValue);
@@ -44,6 +47,10 @@ export default function ListEditor({
     }
 
     closeModal();
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
   }
 
   function handleDelete(item) {
@@ -121,11 +128,23 @@ export default function ListEditor({
           role="dialog"
           aria-modal="true"
           aria-labelledby="list-editor-modal-title"
-          style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 1060 }}
         >
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content">
-              <form onSubmit={handleSubmit}>
+              <form
+                ref={formRef}
+                onSubmit={handleSubmit}
+                onKeyDown={(event) => {
+                  if (
+                    (event.key === 'Enter' || event.code === 'NumpadEnter') &&
+                    event.target instanceof HTMLInputElement &&
+                    event.target.type !== 'submit'
+                  ) {
+                    event.preventDefault();
+                  }
+                }}
+              >
                 <div className="modal-header">
                   <h2 id="list-editor-modal-title" className="modal-title fs-5">
                     {editingItem ? 'Edit Item' : 'Add Item'}
@@ -157,7 +176,7 @@ export default function ListEditor({
                     Cancel
                   </button>
 
-                  <button type="submit" className="btn btn-primary">
+                  <button type="button" className="btn btn-primary" onClick={saveItem}>
                     {editingItem ? 'Save Changes' : 'Add'}
                   </button>
                 </div>

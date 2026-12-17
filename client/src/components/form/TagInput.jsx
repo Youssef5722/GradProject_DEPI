@@ -12,8 +12,9 @@ export default function TagInput({
   const [inputValue, setInputValue] = useState('');
 
   function handleKeyDown(event) {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' || event.code === 'NumpadEnter') {
       event.preventDefault();
+      event.stopPropagation();
 
       const newTag = inputValue.trim();
 

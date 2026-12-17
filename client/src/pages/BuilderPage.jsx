@@ -135,7 +135,7 @@ export default function BuilderPage() {
   }
 
   return (
-    <main className="container-fluid py-4">
+    <main className="container-fluid py-4 pb-5 pb-lg-4">
       <div className="row g-4">
         {/* Builder form */}
         <section className="col-12 col-lg-5">
@@ -222,7 +222,7 @@ export default function BuilderPage() {
       <Link
         to="/preview"
         className="btn btn-primary rounded-pill shadow position-fixed bottom-0 end-0 m-3 d-lg-none"
-        style={{ zIndex: 1050 }}
+        style={{ zIndex: 1030 }}
       >
         Preview
       </Link>
