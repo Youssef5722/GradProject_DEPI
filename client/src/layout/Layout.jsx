@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 
 function LogoMark() {
   return (
     <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#2563eb" />
+      <rect width="32" height="32" rx="8" fill="#553629" />
       <path
         d="M11 8h6.5a5 5 0 0 1 0 10H11v6H7V8h4zm0 4v2.5h6.5a1.25 1.25 0 0 0 0-2.5H11z"
         fill="#ffffff"
@@ -15,16 +15,19 @@ function LogoMark() {
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const isBuilder = useLocation().pathname.startsWith('/builder');
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <>
-      <header className="site-header">
+    <div className="legacy">
+      {!isBuilder && <header className="site-header">
         <nav className="site-nav container">
           <Link to="/" className="site-brand" onClick={closeMenu}>
             <LogoMark />
-            <span>PortfolioGenie</span>
+            <span>
+              Portfolio<span>Genie</span>
+            </span>
           </Link>
 
           <button
@@ -54,17 +57,15 @@ export default function Layout() {
             </Link>
           </div>
         </nav>
-      </header>
+      </header>}
 
-      <main>
-        <Outlet />
-      </main>
+      {isBuilder ? <Outlet /> : <main><Outlet /></main>}
 
-      <footer className="site-footer">
+      {!isBuilder && <footer className="site-footer">
         <div className="container text-center">
           <p className="mb-0">© {new Date().getFullYear()} PortfolioGenie. All rights reserved.</p>
         </div>
-      </footer>
-    </>
+      </footer>}
+    </div>
   );
 }
