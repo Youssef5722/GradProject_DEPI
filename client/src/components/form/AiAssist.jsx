@@ -1,25 +1,39 @@
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function AiAssist({
   value = '',
   onGenerate,
   onAccept,
   generateLabel,
+  disabled = false,
+  disabledReason = '',
 }) {
   const [status, setStatus] = useState('idle');
   const [suggestion, setSuggestion] = useState('');
   const [error, setError] = useState('');
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const hasText = Boolean(value?.trim());
 
   async function handleGenerate() {
+    if (disabled) return;
+
     try {
       setStatus('loading');
       setError('');
       setSuggestion('');
 
       const result = await onGenerate();
+
+      if (!isMountedRef.current) return;
 
       if (!result || typeof result !== 'string' || !result.trim()) {
         throw new Error('AI did not return a valid suggestion.');
@@ -28,6 +42,8 @@ export default function AiAssist({
       setSuggestion(result.trim());
       setStatus('result');
     } catch (err) {
+      if (!isMountedRef.current) return;
+
       setError(
         err.userMessage ||
         err.message ||
@@ -52,13 +68,20 @@ export default function AiAssist({
   return (
     <div className="mt-3">
       {status === 'idle' && (
-        <button
-          type="button"
-          className="btn btn-outline-primary btn-sm"
-          onClick={handleGenerate}
-        >
-          ✨ {generateLabel || (hasText ? 'Improve with AI' : 'Generate with AI')}
-        </button>
+        <>
+          <button
+            type="button"
+            className="btn btn-outline-primary btn-sm"
+            onClick={handleGenerate}
+            disabled={disabled}
+          >
+            ✨ {generateLabel || (hasText ? 'Improve with AI' : 'Generate with AI')}
+          </button>
+
+          {disabled && disabledReason && (
+            <p className="text-muted small mt-2 mb-0">{disabledReason}</p>
+          )}
+        </>
       )}
 
       {status === 'loading' && (

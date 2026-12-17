@@ -173,6 +173,12 @@ export default function ProjectsStep() {
                     ? 'Improve Description with AI'
                     : 'Generate Description with AI'
                 }
+                disabled={
+                  !value.title?.trim() ||
+                  (!value.description?.trim() &&
+                    !(value.highlights ?? []).some((item) => item?.trim()))
+                }
+                disabledReason="Enter a project title and a short draft description or highlight first."
                 onGenerate={async () => {
                   const result = await optimizeProjectDescription({
                     title: value.title,

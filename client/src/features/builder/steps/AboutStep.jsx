@@ -26,6 +26,17 @@ export default function AboutStep() {
     });
   }
 
+  const hasSkills = (portfolio?.skills ?? []).some((group) =>
+    (group.items ?? []).some((item) => item?.name?.trim())
+  );
+
+  const hasAboutContext = Boolean(
+    portfolio?.profile?.headline?.trim() ||
+      hasSkills ||
+      (portfolio?.experience ?? []).length > 0 ||
+      (portfolio?.projects ?? []).length > 0
+  );
+
   async function handleGenerateAbout() {
     const result = await generateAbout({
       tone: about.tone || 'Professional',
@@ -69,6 +80,8 @@ export default function AboutStep() {
             source: 'ai',
           })
         }
+        disabled={!hasAboutContext}
+        disabledReason="Add your headline and at least one skill or project before generating."
       />
 
       <div className="mb-3 mt-4">
