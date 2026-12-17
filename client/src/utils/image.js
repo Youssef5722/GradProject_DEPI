@@ -1,4 +1,3 @@
-
 const MAX_FILE_SIZE = 300 * 1024;
 const MAX_DATA_URL_LENGTH = 450000;
 const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -65,13 +64,9 @@ export function compressImage(file, maxWidth = 1200) {
             // حساب الحجم الحقيقي التقريبي بالبايت
             const base64 = result.split(',')[1] || '';
             const padding = (base64.match(/=*$/) || [''])[0].length;
-            const sizeInBytes =
-              (base64.length * 3) / 4 - padding;
+            const sizeInBytes = (base64.length * 3) / 4 - padding;
 
-            if (
-              sizeInBytes < MAX_FILE_SIZE &&
-              result.length <= MAX_DATA_URL_LENGTH
-            ) {
+            if (sizeInBytes < MAX_FILE_SIZE && result.length <= MAX_DATA_URL_LENGTH) {
               resolve(result);
               return;
             }

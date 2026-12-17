@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePortfolio } from '../store/usePortfolio.js';
@@ -29,9 +28,7 @@ const profileLabels = {
 };
 
 function formatLabel(key) {
-  return key
-    .replace(/([A-Z])/g, ' $1')
-    .replace(/^./, (char) => char.toUpperCase());
+  return key.replace(/([A-Z])/g, ' $1').replace(/^./, (char) => char.toUpperCase());
 }
 
 function getItemTitle(section, item) {
@@ -65,9 +62,7 @@ function getItemDescription(item) {
 }
 
 function getSkillNames(group) {
-  return (group.items ?? [])
-    .map((skill) => skill.name)
-    .filter(Boolean);
+  return (group.items ?? []).map((skill) => skill.name).filter(Boolean);
 }
 
 function normalize(value) {
@@ -107,9 +102,7 @@ function hasExistingPortfolioData(portfolio) {
     Boolean(profile.location?.country?.trim());
 
   const hasAbout = Boolean(portfolio?.about?.text?.trim());
-  const hasListData = LIST_SECTIONS.some(
-    (section) => (portfolio?.[section] ?? []).length > 0
-  );
+  const hasListData = LIST_SECTIONS.some((section) => (portfolio?.[section] ?? []).length > 0);
 
   return hasProfile || hasAbout || hasListData;
 }
@@ -138,9 +131,7 @@ export default function CvReviewPage() {
       <main className="container py-5">
         <h1>Review Your CV</h1>
 
-        <p className="text-muted">
-          No CV data found. Please upload your CV first.
-        </p>
+        <p className="text-muted">No CV data found. Please upload your CV first.</p>
 
         <Link to="/upload-cv" className="btn btn-primary">
           Upload CV
@@ -149,8 +140,7 @@ export default function CvReviewPage() {
     );
   }
 
-  const isSelected = (key, defaultSelected = true) =>
-    selectedItems[key] ?? defaultSelected;
+  const isSelected = (key, defaultSelected = true) => selectedItems[key] ?? defaultSelected;
 
   const toggleItem = (key, defaultSelected = true) => {
     setSelectedItems((current) => {
@@ -181,9 +171,7 @@ export default function CvReviewPage() {
 
       // 1. Merge profile fields without overwriting existing values by default.
       for (const change of preview.profileChanges) {
-        const choice =
-          profileChoices[change.field] ??
-          (change.hasConflict ? 'old' : 'new');
+        const choice = profileChoices[change.field] ?? (change.hasConflict ? 'old' : 'new');
 
         if (choice !== 'new') continue;
 
@@ -199,8 +187,7 @@ export default function CvReviewPage() {
       // 2. Merge About Me.
       if (preview.aboutChange) {
         const selectedAboutChoice =
-          aboutChoice ??
-          (preview.aboutChange.hasConflict ? 'old' : 'new');
+          aboutChoice ?? (preview.aboutChange.hasConflict ? 'old' : 'new');
 
         if (selectedAboutChoice === 'new') {
           appliedAny = true;
@@ -223,15 +210,11 @@ export default function CvReviewPage() {
 
         const incomingGroup = entry.item;
 
-        const existingGroup = nextSkills.find(
-          (group) => group.id === entry.existingGroupId
-        );
+        const existingGroup = nextSkills.find((group) => group.id === entry.existingGroupId);
 
         const categoryKey = normalize(incomingGroup.category);
 
-        const groupKey = existingGroup
-          ? `existing:${existingGroup.id}`
-          : `new:${categoryKey}`;
+        const groupKey = existingGroup ? `existing:${existingGroup.id}` : `new:${categoryKey}`;
 
         if (!pendingSkillGroups.has(groupKey)) {
           pendingSkillGroups.set(groupKey, {
@@ -251,11 +234,7 @@ export default function CvReviewPage() {
                   items: [],
                 },
 
-            skillNames: new Set(
-              (existingGroup?.items ?? []).map((skill) =>
-                normalize(skill.name)
-              )
-            ),
+            skillNames: new Set((existingGroup?.items ?? []).map((skill) => normalize(skill.name))),
           });
         }
 
@@ -283,9 +262,7 @@ export default function CvReviewPage() {
         appliedAny = true;
         if (pending.existingId) {
           nextSkills = nextSkills.map((group) =>
-            group.id === pending.existingId
-              ? { ...group, items: pending.group.items }
-              : group
+            group.id === pending.existingId ? { ...group, items: pending.group.items } : group
           );
         } else {
           nextSkills.push(pending.group);
@@ -311,10 +288,7 @@ export default function CvReviewPage() {
           } else {
             existingItems.push({
               ...entry.item,
-              id:
-                typeof entry.item?.id === 'string' && entry.item.id
-                  ? entry.item.id
-                  : createId(),
+              id: typeof entry.item?.id === 'string' && entry.item.id ? entry.item.id : createId(),
             });
           }
         });
@@ -324,9 +298,7 @@ export default function CvReviewPage() {
 
       if (appliedAny) {
         const nextDataSource =
-          hadExistingData || portfolio.meta?.dataSource === 'mixed'
-            ? 'mixed'
-            : 'cv';
+          hadExistingData || portfolio.meta?.dataSource === 'mixed' ? 'mixed' : 'cv';
 
         replacePortfolio({
           ...portfolio,
@@ -353,9 +325,7 @@ export default function CvReviewPage() {
       <div className="mb-4">
         <h1>Review Your CV</h1>
 
-        <p className="text-muted">
-          Select the information you want to add to your portfolio.
-        </p>
+        <p className="text-muted">Select the information you want to add to your portfolio.</p>
       </div>
 
       {/* Personal Information */}
@@ -364,19 +334,11 @@ export default function CvReviewPage() {
           <h3 className="mb-3">Personal Information</h3>
 
           {preview.profileChanges.map((change) => {
-            const choice =
-              profileChoices[change.field] ??
-              (change.hasConflict ? 'old' : 'new');
+            const choice = profileChoices[change.field] ?? (change.hasConflict ? 'old' : 'new');
 
             return (
-              <div
-                className="border rounded p-3 mb-3"
-                key={change.field}
-              >
-                <h6>
-                  {profileLabels[change.field] ||
-                    formatLabel(change.field)}
-                </h6>
+              <div className="border rounded p-3 mb-3" key={change.field}>
+                <h6>{profileLabels[change.field] || formatLabel(change.field)}</h6>
 
                 {change.hasConflict ? (
                   <>
@@ -394,9 +356,7 @@ export default function CvReviewPage() {
                         }
                       />
 
-                      <label className="form-check-label">
-                        Keep existing: {change.oldValue}
-                      </label>
+                      <label className="form-check-label">Keep existing: {change.oldValue}</label>
                     </div>
 
                     <div className="form-check">
@@ -413,9 +373,7 @@ export default function CvReviewPage() {
                         }
                       />
 
-                      <label className="form-check-label">
-                        Use CV data: {change.newValue}
-                      </label>
+                      <label className="form-check-label">Use CV data: {change.newValue}</label>
                     </div>
                   </>
                 ) : (
@@ -427,15 +385,12 @@ export default function CvReviewPage() {
                       onChange={() =>
                         setProfileChoices((current) => ({
                           ...current,
-                          [change.field]:
-                            choice === 'new' ? 'old' : 'new',
+                          [change.field]: choice === 'new' ? 'old' : 'new',
                         }))
                       }
                     />
 
-                    <label className="form-check-label">
-                      {change.newValue}
-                    </label>
+                    <label className="form-check-label">{change.newValue}</label>
                   </div>
                 )}
               </div>
@@ -460,14 +415,10 @@ export default function CvReviewPage() {
                   onChange={() => setAboutChoice('old')}
                 />
 
-                <label className="form-check-label">
-                  Keep existing summary
-                </label>
+                <label className="form-check-label">Keep existing summary</label>
               </div>
 
-              <p className="text-muted">
-                {preview.aboutChange.oldValue}
-              </p>
+              <p className="text-muted">{preview.aboutChange.oldValue}</p>
 
               <div className="form-check mb-2">
                 <input
@@ -478,9 +429,7 @@ export default function CvReviewPage() {
                   onChange={() => setAboutChoice('new')}
                 />
 
-                <label className="form-check-label">
-                  Replace with CV summary
-                </label>
+                <label className="form-check-label">Replace with CV summary</label>
               </div>
             </>
           ) : (
@@ -490,26 +439,17 @@ export default function CvReviewPage() {
                 type="checkbox"
                 id="include-cv-about"
                 checked={(aboutChoice ?? 'new') === 'new'}
-                onChange={(event) =>
-                  setAboutChoice(
-                    event.target.checked ? 'new' : 'old'
-                  )
-                }
+                onChange={(event) => setAboutChoice(event.target.checked ? 'new' : 'old')}
               />
 
-              <label
-                className="form-check-label"
-                htmlFor="include-cv-about"
-              >
+              <label className="form-check-label" htmlFor="include-cv-about">
                 Add this summary to my portfolio
               </label>
             </div>
           )}
 
           <div className="border rounded p-3">
-            <p className="mb-0">
-              {preview.aboutChange.newValue}
-            </p>
+            <p className="mb-0">{preview.aboutChange.newValue}</p>
           </div>
         </section>
       )}
@@ -521,31 +461,20 @@ export default function CvReviewPage() {
         if (entries.length === 0) return null;
 
         return (
-          <section
-            className="card shadow-sm p-4 mb-4"
-            key={section}
-          >
-            <h3 className="mb-3">
-              {sectionNames[section] || formatLabel(section)}
-            </h3>
+          <section className="card shadow-sm p-4 mb-4" key={section}>
+            <h3 className="mb-3">{sectionNames[section] || formatLabel(section)}</h3>
 
             {entries.map((entry, index) => {
               const key = `${section}-${index}`;
               const item = entry.item;
 
               const duplicate =
-                section === 'skills'
-                  ? entry.duplicates.length > 0
-                  : entry.isDuplicate;
+                section === 'skills' ? entry.duplicates.length > 0 : entry.isDuplicate;
 
-              const defaultSelected =
-                section === 'skills' ? true : !entry.isDuplicate;
+              const defaultSelected = section === 'skills' ? true : !entry.isDuplicate;
 
               return (
-                <div
-                  className="border rounded p-3 mb-3"
-                  key={key}
-                >
+                <div className="border rounded p-3 mb-3" key={key}>
                   <div className="form-check">
                     <input
                       className="form-check-input"
@@ -560,22 +489,16 @@ export default function CvReviewPage() {
                   </div>
 
                   {section === 'skills' ? (
-                    <p className="text-muted small mt-2 mb-0">
-                      {getSkillNames(item).join(', ')}
-                    </p>
+                    <p className="text-muted small mt-2 mb-0">{getSkillNames(item).join(', ')}</p>
                   ) : (
-                    <p className="text-muted small mt-2 mb-0">
-                      {getItemDescription(item)}
-                    </p>
+                    <p className="text-muted small mt-2 mb-0">{getItemDescription(item)}</p>
                   )}
 
                   {duplicate && (
                     <div className="alert alert-warning mt-3 mb-0">
                       Similar information already exists.
-
                       {section === 'skills' &&
                         ` ${entry.duplicates.length} skill(s) will not be added again.`}
-
                       {section !== 'skills' &&
                         ' Unchecked by default to avoid duplication — select it if you still want to add it.'}
                     </div>
@@ -588,26 +511,15 @@ export default function CvReviewPage() {
       })}
 
       {/* Error */}
-      {error && (
-        <div className="alert alert-danger">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger">{error}</div>}
 
       {/* Actions */}
       <div className="d-flex gap-3 flex-wrap">
-        <Link
-          to="/upload-cv"
-          className="btn btn-outline-secondary"
-        >
+        <Link to="/upload-cv" className="btn btn-outline-secondary">
           Back
         </Link>
 
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={handleApply}
-        >
+        <button type="button" className="btn btn-primary" onClick={handleApply}>
           Add selected to my portfolio
         </button>
       </div>

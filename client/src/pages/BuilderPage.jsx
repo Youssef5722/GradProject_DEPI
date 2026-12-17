@@ -1,10 +1,4 @@
-
-import {
-  Link,
-  Navigate,
-  useNavigate,
-  useParams,
-} from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 
 import { usePortfolio } from '../store/usePortfolio';
 
@@ -84,14 +78,9 @@ function stepHasData(portfolio, slug) {
       return hasValue(portfolio.education);
 
     case 'extras':
-      return [
-        'certificates',
-        'languages',
-        'awards',
-        'volunteering',
-        'interests',
-        'links',
-      ].some((section) => hasValue(portfolio[section]));
+      return ['certificates', 'languages', 'awards', 'volunteering', 'interests', 'links'].some(
+        (section) => hasValue(portfolio[section])
+      );
 
     default:
       return false;
@@ -105,24 +94,15 @@ function stepHasErrors(portfolio, slug) {
   const links = portfolio?.links || [];
 
   const requiredFieldsMissing =
-    !profile.fullName?.trim() ||
-    !profile.headline?.trim() ||
-    !profile.email?.trim();
+    !profile.fullName?.trim() || !profile.headline?.trim() || !profile.email?.trim();
 
   const invalidEmail = !isValidEmail(profile.email);
 
   const invalidWebsite = !isValidUrl(profile.website);
 
-  const invalidSocialLinks = links.some(
-    (link) => !isValidUrl(link.url)
-  );
+  const invalidSocialLinks = links.some((link) => !isValidUrl(link.url));
 
-  return (
-    requiredFieldsMissing ||
-    invalidEmail ||
-    invalidWebsite ||
-    invalidSocialLinks
-  );
+  return requiredFieldsMissing || invalidEmail || invalidWebsite || invalidSocialLinks;
 }
 
 export default function BuilderPage() {
@@ -130,9 +110,7 @@ export default function BuilderPage() {
   const navigate = useNavigate();
   const { portfolio } = usePortfolio();
 
-  const currentIndex = steps.findIndex(
-    (item) => item.slug === step
-  );
+  const currentIndex = steps.findIndex((item) => item.slug === step);
 
   if (currentIndex === -1) {
     return <Navigate to="/builder/basics" replace />;
@@ -159,11 +137,9 @@ export default function BuilderPage() {
   return (
     <main className="container-fluid py-4">
       <div className="row g-4">
-
         {/* Builder form */}
         <section className="col-12 col-lg-5">
           <div className="bg-white border rounded-3 p-3 p-md-4">
-
             <div className="mb-4">
               <h1 className="h3 mb-1">Build Your Portfolio</h1>
 
@@ -184,9 +160,7 @@ export default function BuilderPage() {
                     <button
                       key={item.slug}
                       type="button"
-                      onClick={() =>
-                        navigate(`/builder/${item.slug}`)
-                      }
+                      onClick={() => navigate(`/builder/${item.slug}`)}
                       aria-current={isCurrent ? 'step' : undefined}
                       className={`list-group-item list-group-item-action d-flex justify-content-between align-items-center ${
                         isCurrent ? 'active' : ''
@@ -227,15 +201,10 @@ export default function BuilderPage() {
                 Back
               </button>
 
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={goNext}
-              >
+              <button type="button" className="btn btn-primary" onClick={goNext}>
                 {isLastStep ? 'Preview' : 'Next'}
               </button>
             </div>
-
           </div>
         </section>
 
@@ -247,7 +216,6 @@ export default function BuilderPage() {
             style={{ minHeight: '600px' }}
           />
         </section>
-
       </div>
 
       {/* Mobile Preview button */}

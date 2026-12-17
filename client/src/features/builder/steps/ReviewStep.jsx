@@ -1,4 +1,3 @@
-
 import { Link } from 'react-router-dom';
 import { usePortfolio } from '../../../store/usePortfolio';
 import { validateEmail } from '../../../utils/validation';
@@ -72,9 +71,8 @@ const REVIEW_SECTIONS = [
   {
     title: 'Skills',
     slug: 'skills',
-    getData: (portfolio) => (portfolio?.skills || []).some(
-      (group) => (group.items || []).length > 0
-    ),
+    getData: (portfolio) =>
+      (portfolio?.skills || []).some((group) => (group.items || []).length > 0),
   },
   {
     title: 'Projects',
@@ -95,14 +93,9 @@ const REVIEW_SECTIONS = [
     title: 'Extras',
     slug: 'extras',
     getData: (portfolio) =>
-      [
-        'certificates',
-        'languages',
-        'awards',
-        'volunteering',
-        'interests',
-        'links',
-      ].some((key) => (portfolio?.[key] || []).length > 0),
+      ['certificates', 'languages', 'awards', 'volunteering', 'interests', 'links'].some(
+        (key) => (portfolio?.[key] || []).length > 0
+      ),
   },
 ];
 
@@ -111,9 +104,7 @@ export default function ReviewStep() {
 
   const settings = portfolio?.settings || {};
   const theme = settings.theme || {};
-  const missingRequired = REQUIRED_PUBLISH_CHECKS.filter(
-    (item) => !item.isComplete(portfolio)
-  );
+  const missingRequired = REQUIRED_PUBLISH_CHECKS.filter((item) => !item.isComplete(portfolio));
 
   const handleTemplateChange = (value) => {
     updateSettings({ templateId: value });
@@ -157,10 +148,7 @@ export default function ReviewStep() {
             const complete = item.isComplete(portfolio);
 
             return (
-              <li
-                key={item.key}
-                className="d-flex justify-content-between align-items-center py-1"
-              >
+              <li key={item.key} className="d-flex justify-content-between align-items-center py-1">
                 <span>
                   {complete ? '✓' : '○'} {item.label}
                 </span>
@@ -186,9 +174,7 @@ export default function ReviewStep() {
                 <p>{hasData ? 'Data added' : 'No data yet'}</p>
               </div>
 
-              <Link to={`/builder/${section.slug}`}>
-                {hasData ? 'Edit' : 'Add data'}
-              </Link>
+              <Link to={`/builder/${section.slug}`}>{hasData ? 'Edit' : 'Add data'}</Link>
             </div>
           );
         })}

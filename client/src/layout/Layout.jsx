@@ -1,15 +1,9 @@
-
 import { useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 
 function LogoMark() {
   return (
-    <svg
-      width="36"
-      height="36"
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-    >
+    <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#2563eb" />
       <path
         d="M11 8h6.5a5 5 0 0 1 0 10H11v6H7V8h4zm0 4v2.5h6.5a1.25 1.25 0 0 0 0-2.5H11z"
@@ -28,11 +22,7 @@ export default function Layout() {
     <>
       <header className="site-header">
         <nav className="site-nav container">
-          <Link
-            to="/"
-            className="site-brand"
-            onClick={closeMenu}
-          >
+          <Link to="/" className="site-brand" onClick={closeMenu}>
             <LogoMark />
             <span>PortfolioGenie</span>
           </Link>
@@ -50,10 +40,7 @@ export default function Layout() {
             <span />
           </button>
 
-          <div
-            id="site-navigation"
-            className={`site-links ${menuOpen ? 'is-open' : ''}`}
-          >
+          <div id="site-navigation" className={`site-links ${menuOpen ? 'is-open' : ''}`}>
             <Link to="/" onClick={closeMenu}>
               Home
             </Link>
@@ -75,10 +62,7 @@ export default function Layout() {
 
       <footer className="site-footer">
         <div className="container text-center">
-          <p className="mb-0">
-            © {new Date().getFullYear()} PortfolioGenie.
-            All rights reserved.
-          </p>
+          <p className="mb-0">© {new Date().getFullYear()} PortfolioGenie. All rights reserved.</p>
         </div>
       </footer>
     </>

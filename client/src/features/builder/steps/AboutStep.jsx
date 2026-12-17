@@ -1,15 +1,9 @@
-
 import { usePortfolio } from '../../../store/usePortfolio';
 import TextArea from '../../../components/form/TextArea';
 import AiAssist from '../../../components/form/AiAssist';
 import { generateAbout } from '../../../api/ai.js';
 
-const TONES = [
-  'Professional',
-  'Friendly',
-  'Confident',
-  'Concise',
-];
+const TONES = ['Professional', 'Friendly', 'Confident', 'Concise'];
 
 export default function AboutStep() {
   const { portfolio, updateSection } = usePortfolio();
@@ -32,9 +26,9 @@ export default function AboutStep() {
 
   const hasAboutContext = Boolean(
     portfolio?.profile?.headline?.trim() ||
-      hasSkills ||
-      (portfolio?.experience ?? []).length > 0 ||
-      (portfolio?.projects ?? []).length > 0
+    hasSkills ||
+    (portfolio?.experience ?? []).length > 0 ||
+    (portfolio?.projects ?? []).length > 0
   );
 
   async function handleGenerateAbout() {
@@ -59,9 +53,7 @@ export default function AboutStep() {
         value={about.text ?? ''}
         onChange={(event) => {
           const nextSource =
-            about.source === 'ai' || about.source === 'ai-edited'
-              ? 'ai-edited'
-              : 'manual';
+            about.source === 'ai' || about.source === 'ai-edited' ? 'ai-edited' : 'manual';
           updateSection('about', {
             text: event.target.value,
             source: nextSource,
@@ -95,9 +87,7 @@ export default function AboutStep() {
           id="about-tone"
           className="form-select"
           value={about.tone ?? 'Professional'}
-          onChange={(event) =>
-            updateAbout('tone', event.target.value)
-          }
+          onChange={(event) => updateAbout('tone', event.target.value)}
         >
           {TONES.map((tone) => (
             <option key={tone} value={tone}>

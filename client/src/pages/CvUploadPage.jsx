@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -16,9 +15,12 @@ export default function CvUploadPage() {
   const [loadingMessage, setLoadingMessage] = useState('');
   const [isDragging, setIsDragging] = useState(false);
 
-  useEffect(() => () => {
-    abortControllerRef.current?.abort();
-  }, []);
+  useEffect(
+    () => () => {
+      abortControllerRef.current?.abort();
+    },
+    []
+  );
 
   // Validate selected PDF
   const validateFile = (selectedFile) => {
@@ -28,8 +30,7 @@ export default function CvUploadPage() {
 
     const hasPdfExtension = selectedFile.name.toLowerCase().endsWith('.pdf');
     const isPdf =
-      hasPdfExtension &&
-      (!selectedFile.type || selectedFile.type === 'application/pdf');
+      hasPdfExtension && (!selectedFile.type || selectedFile.type === 'application/pdf');
 
     if (!isPdf) {
       setFile(null);
@@ -146,8 +147,7 @@ export default function CvUploadPage() {
         <h1 className="mb-2">Upload Your CV</h1>
 
         <p className="text-muted">
-          Upload your PDF CV and let PortfolioGenie extract
-          your information automatically.
+          Upload your PDF CV and let PortfolioGenie extract your information automatically.
         </p>
 
         {/* Drag and Drop Area */}
@@ -174,9 +174,7 @@ export default function CvUploadPage() {
 
           <h5>Drag & Drop your CV here</h5>
 
-          <p className="text-muted mb-3">
-            Or choose a PDF file from your device
-          </p>
+          <p className="text-muted mb-3">Or choose a PDF file from your device</p>
 
           <button
             type="button"
@@ -199,9 +197,7 @@ export default function CvUploadPage() {
             hidden
           />
 
-          <p className="small text-muted mt-3 mb-0">
-            PDF files only (max 5 MB)
-          </p>
+          <p className="small text-muted mt-3 mb-0">PDF files only (max 5 MB)</p>
         </div>
 
         {/* Selected File */}
@@ -231,17 +227,12 @@ export default function CvUploadPage() {
           <div className="alert alert-info mt-3 d-flex justify-content-between align-items-center gap-3">
             <div>
               <div className="d-flex align-items-center gap-2">
-                <div
-                  className="spinner-border spinner-border-sm"
-                  role="status"
-                />
+                <div className="spinner-border spinner-border-sm" role="status" />
 
                 <strong>{loadingMessage}</strong>
               </div>
 
-              <p className="mb-0 mt-2 small">
-                Please wait while we analyze your CV.
-              </p>
+              <p className="mb-0 mt-2 small">Please wait while we analyze your CV.</p>
             </div>
 
             <button
@@ -260,11 +251,7 @@ export default function CvUploadPage() {
             <strong>Upload failed</strong>
             <p className="mb-3">{error}</p>
 
-            <button
-              type="button"
-              className="btn btn-outline-danger me-2"
-              onClick={handleTryAgain}
-            >
+            <button type="button" className="btn btn-outline-danger me-2" onClick={handleTryAgain}>
               Try Again
             </button>
 
@@ -289,8 +276,8 @@ export default function CvUploadPage() {
         </button>
 
         <p className="text-muted text-center small mt-3">
-          Your extracted information will be available for
-          review before being added to your portfolio.
+          Your extracted information will be available for review before being added to your
+          portfolio.
         </p>
       </div>
     </main>

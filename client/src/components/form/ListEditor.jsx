@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 
 export default function ListEditor({
@@ -48,13 +47,9 @@ export default function ListEditor({
   }
 
   function handleDelete(item) {
-    const itemName = getItemTitle
-      ? getItemTitle(item)
-      : 'this item';
+    const itemName = getItemTitle ? getItemTitle(item) : 'this item';
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${itemName}?`
-    );
+    const confirmed = window.confirm(`Are you sure you want to delete ${itemName}?`);
 
     if (confirmed) {
       onDelete?.(item.id);
@@ -67,11 +62,7 @@ export default function ListEditor({
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h3 className="h5 mb-0">{title}</h3>
 
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={openAddModal}
-          >
+          <button type="button" className="btn btn-primary" onClick={openAddModal}>
             Add
           </button>
         </div>
@@ -79,11 +70,7 @@ export default function ListEditor({
 
       {!title && (
         <div className="d-flex justify-content-end mb-3">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={openAddModal}
-          >
+          <button type="button" className="btn btn-primary" onClick={openAddModal}>
             Add
           </button>
         </div>
@@ -91,26 +78,17 @@ export default function ListEditor({
 
       {/* Empty State */}
       {items.length === 0 ? (
-        <div className="border rounded-3 p-4 text-center text-muted">
-          {emptyMessage}
-        </div>
+        <div className="border rounded-3 p-4 text-center text-muted">{emptyMessage}</div>
       ) : (
         <div className="d-flex flex-column gap-3">
           {items.map((item) => (
-            <div
-              key={item.id}
-              className="card"
-            >
+            <div key={item.id} className="card">
               <div className="card-body">
-                {renderItem
-                  ? renderItem(item)
-                  : (
-                    <h4 className="h6 mb-3">
-                      {getItemTitle
-                        ? getItemTitle(item)
-                        : 'Untitled item'}
-                    </h4>
-                  )}
+                {renderItem ? (
+                  renderItem(item)
+                ) : (
+                  <h4 className="h6 mb-3">{getItemTitle ? getItemTitle(item) : 'Untitled item'}</h4>
+                )}
 
                 <div className="d-flex gap-2 mt-3">
                   <button
@@ -149,10 +127,7 @@ export default function ListEditor({
             <div className="modal-content">
               <form onSubmit={handleSubmit}>
                 <div className="modal-header">
-                  <h2
-                    id="list-editor-modal-title"
-                    className="modal-title fs-5"
-                  >
+                  <h2 id="list-editor-modal-title" className="modal-title fs-5">
                     {editingItem ? 'Edit Item' : 'Add Item'}
                   </h2>
 
@@ -178,18 +153,11 @@ export default function ListEditor({
                 </div>
 
                 <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn btn-outline-secondary"
-                    onClick={closeModal}
-                  >
+                  <button type="button" className="btn btn-outline-secondary" onClick={closeModal}>
                     Cancel
                   </button>
 
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                  >
+                  <button type="submit" className="btn btn-primary">
                     {editingItem ? 'Save Changes' : 'Add'}
                   </button>
                 </div>

@@ -1,13 +1,7 @@
-
 import { useRef, useState } from 'react';
 import { compressImage } from '../../utils/image';
 
-function ImageUpload({
-  label = 'Upload Image',
-  value = '',
-  onChange,
-  maxWidth = 1200,
-}) {
+function ImageUpload({ label = 'Upload Image', value = '', onChange, maxWidth = 1200 }) {
   const fileInputRef = useRef(null);
 
   const [error, setError] = useState('');
@@ -123,20 +117,12 @@ function ImageUpload({
           disabled={loading}
         />
 
-        <button
-          type="button"
-          onClick={handleUrlSubmit}
-          disabled={loading}
-        >
+        <button type="button" onClick={handleUrlSubmit} disabled={loading}>
           Use URL
         </button>
       </div>
 
-      {loading && (
-        <p className="image-upload-loading">
-          Compressing your image...
-        </p>
-      )}
+      {loading && <p className="image-upload-loading">Compressing your image...</p>}
 
       {error && (
         <p className="image-upload-error" role="alert">
@@ -146,17 +132,9 @@ function ImageUpload({
 
       {value && (
         <div className="image-preview">
-          <img
-            src={value}
-            alt="Uploaded preview"
-            onError={handleImageError}
-          />
+          <img src={value} alt="Uploaded preview" onError={handleImageError} />
 
-          <button
-            type="button"
-            className="image-remove-button"
-            onClick={handleRemove}
-          >
+          <button type="button" className="image-remove-button" onClick={handleRemove}>
             Remove
           </button>
         </div>

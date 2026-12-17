@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react';
 
 export default function AiAssist({
@@ -46,11 +45,7 @@ export default function AiAssist({
     } catch (err) {
       if (!isMountedRef.current) return;
 
-      setError(
-        err.userMessage ||
-        err.message ||
-        'Something went wrong. Please try again.'
-      );
+      setError(err.userMessage || err.message || 'Something went wrong. Please try again.');
       setStatus('error');
     }
   }
@@ -89,13 +84,8 @@ export default function AiAssist({
       {status === 'loading' && (
         <div className="border rounded p-3 mt-2">
           <div className="d-flex align-items-center gap-2">
-            <div
-              className="spinner-border spinner-border-sm text-primary"
-              role="status"
-            />
-            <span className="text-muted">
-              AI is working on your content...
-            </span>
+            <div className="spinner-border spinner-border-sm text-primary" role="status" />
+            <span className="text-muted">AI is working on your content...</span>
           </div>
         </div>
       )}
@@ -103,22 +93,16 @@ export default function AiAssist({
       {status === 'result' && (
         <div className="border border-primary rounded p-3 mt-2 bg-light">
           <div className="d-flex justify-content-between align-items-center mb-2">
-            <h6 className="text-primary mb-0">
-              ✨ AI Suggestion
-            </h6>
+            <h6 className="text-primary mb-0">✨ AI Suggestion</h6>
 
-            <span className="badge bg-primary">
-              AI Generated
-            </span>
+            <span className="badge bg-primary">AI Generated</span>
           </div>
 
           {compareOriginal ? (
             <div className="row g-3 mb-3">
               <div className="col-12 col-md-6">
                 <div className="border rounded p-2 bg-white h-100">
-                  <div className="small fw-semibold text-muted mb-1">
-                    Original
-                  </div>
+                  <div className="small fw-semibold text-muted mb-1">Original</div>
                   <p className="mb-0 small" style={{ whiteSpace: 'pre-wrap' }}>
                     {value?.trim() ? value : 'No draft description yet.'}
                   </p>
@@ -127,9 +111,7 @@ export default function AiAssist({
 
               <div className="col-12 col-md-6">
                 <div className="border border-primary-subtle rounded p-2 bg-white h-100">
-                  <div className="small fw-semibold text-primary mb-1">
-                    AI Suggested Revision
-                  </div>
+                  <div className="small fw-semibold text-primary mb-1">AI Suggested Revision</div>
                   <p className="mb-0 small" style={{ whiteSpace: 'pre-wrap' }}>
                     {suggestion}
                   </p>
@@ -143,11 +125,7 @@ export default function AiAssist({
           )}
 
           <div className="d-flex flex-wrap gap-2">
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={handleAccept}
-            >
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleAccept}>
               Accept
             </button>
 

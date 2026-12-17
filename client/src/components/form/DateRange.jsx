@@ -1,4 +1,3 @@
-
 import { useId } from 'react';
 
 export default function DateRange({
@@ -44,9 +43,7 @@ export default function DateRange({
             type="month"
             className="form-control"
             value={startDate ?? ''}
-            onChange={(event) =>
-              handleChange('startDate', event.target.value)
-            }
+            onChange={(event) => handleChange('startDate', event.target.value)}
             disabled={disabled}
           />
         </div>
@@ -61,9 +58,7 @@ export default function DateRange({
             type="month"
             className="form-control"
             value={endDate ?? ''}
-            onChange={(event) =>
-              handleChange('endDate', event.target.value)
-            }
+            onChange={(event) => handleChange('endDate', event.target.value)}
             disabled={disabled || isCurrent}
           />
         </div>
@@ -75,9 +70,7 @@ export default function DateRange({
           type="checkbox"
           className="form-check-input"
           checked={isCurrent}
-          onChange={(event) =>
-            handleCurrentChange(event.target.checked)
-          }
+          onChange={(event) => handleCurrentChange(event.target.checked)}
           disabled={disabled}
         />
 
@@ -86,11 +79,7 @@ export default function DateRange({
         </label>
       </div>
 
-      {error && (
-        <div className="text-danger small mt-2">
-          {error}
-        </div>
-      )}
+      {error && <div className="text-danger small mt-2">{error}</div>}
     </div>
   );
 }

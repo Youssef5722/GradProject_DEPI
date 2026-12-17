@@ -1,4 +1,3 @@
-
 export const LIST_SECTIONS = [
   'skills',
   'experience',
@@ -31,10 +30,7 @@ function normalize(value) {
 }
 
 function getValueAtPath(object, path) {
-  return path.split('.').reduce(
-    (current, key) => current?.[key],
-    object
-  );
+  return path.split('.').reduce((current, key) => current?.[key], object);
 }
 
 function getDuplicateKey(section, item) {
@@ -72,43 +68,32 @@ function getDuplicateKey(section, item) {
 }
 
 function getSkillDuplicates(existingGroup, incomingGroup) {
-  const existingNames = new Set(
-    (existingGroup?.items ?? []).map((skill) =>
-      normalize(skill.name)
-    )
-  );
+  const existingNames = new Set((existingGroup?.items ?? []).map((skill) => normalize(skill.name)));
 
-  return (incomingGroup.items ?? []).filter((skill) =>
-    existingNames.has(normalize(skill.name))
-  );
+  return (incomingGroup.items ?? []).filter((skill) => existingNames.has(normalize(skill.name)));
 }
 
 export function buildCvMergePreview(portfolio, cvData) {
-  const profileChanges = PROFILE_FIELDS
-    .map((field) => {
-      const newValue = getValueAtPath(cvData.profile ?? {}, field);
+  const profileChanges = PROFILE_FIELDS.map((field) => {
+    const newValue = getValueAtPath(cvData.profile ?? {}, field);
 
-      if (!newValue) return null;
+    if (!newValue) return null;
 
-      const oldValue =
-        getValueAtPath(portfolio.profile ?? {}, field) ?? '';
+    const oldValue = getValueAtPath(portfolio.profile ?? {}, field) ?? '';
 
-      return {
-        field,
-        oldValue,
-        newValue,
-        hasConflict: Boolean(String(oldValue).trim()),
-      };
-    })
-    .filter(Boolean);
+    return {
+      field,
+      oldValue,
+      newValue,
+      hasConflict: Boolean(String(oldValue).trim()),
+    };
+  }).filter(Boolean);
 
   const aboutChange = cvData.about?.text
     ? {
         oldValue: portfolio.about?.text ?? '',
         newValue: cvData.about.text,
-        hasConflict: Boolean(
-          String(portfolio.about?.text ?? '').trim()
-        ),
+        hasConflict: Boolean(String(portfolio.about?.text ?? '').trim()),
       }
     : null;
 
@@ -121,13 +106,10 @@ export function buildCvMergePreview(portfolio, cvData) {
     if (section === 'skills') {
       sections.skills = incomingItems.map((group) => {
         const existingGroup = existingItems.find(
-          (item) =>
-            normalize(item.category) === normalize(group.category)
+          (item) => normalize(item.category) === normalize(group.category)
         );
 
-        const duplicates = existingGroup
-          ? getSkillDuplicates(existingGroup, group)
-          : [];
+        const duplicates = existingGroup ? getSkillDuplicates(existingGroup, group) : [];
 
         return {
           item: group,
@@ -142,9 +124,7 @@ export function buildCvMergePreview(portfolio, cvData) {
     sections[section] = incomingItems.map((item) => ({
       item,
       isDuplicate: existingItems.some(
-        (existing) =>
-          getDuplicateKey(section, existing) ===
-          getDuplicateKey(section, item)
+        (existing) => getDuplicateKey(section, existing) === getDuplicateKey(section, item)
       ),
     }));
   }

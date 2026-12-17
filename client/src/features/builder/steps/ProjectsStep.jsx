@@ -1,4 +1,3 @@
-
 import ImageUpload from '../../../components/form/ImageUpload';
 import { usePortfolio } from '../../../store/usePortfolio';
 import ListEditor from '../../../components/form/ListEditor';
@@ -36,9 +35,7 @@ export default function ProjectsStep() {
     <section>
       <h2 className="h4 mb-2">Your Projects</h2>
 
-      <p className="text-muted">
-        Add the projects you want to showcase in your portfolio.
-      </p>
+      <p className="text-muted">Add the projects you want to showcase in your portfolio.</p>
 
       <ListEditor
         title="Projects"
@@ -54,9 +51,7 @@ export default function ProjectsStep() {
           <div>
             <h3 className="h6">{project.title}</h3>
 
-            {project.role && (
-              <p className="text-muted mb-1">{project.role}</p>
-            )}
+            {project.role && <p className="text-muted mb-1">{project.role}</p>}
 
             <p className="mb-2">{project.description}</p>
 
@@ -93,21 +88,11 @@ export default function ProjectsStep() {
               </div>
             )}
 
-            {project.liveUrl && (
-              <p className="small mb-1">
-                Live: {project.liveUrl}
-              </p>
-            )}
+            {project.liveUrl && <p className="small mb-1">Live: {project.liveUrl}</p>}
 
-            {project.repoUrl && (
-              <p className="small mb-1">
-                GitHub: {project.repoUrl}
-              </p>
-            )}
+            {project.repoUrl && <p className="small mb-1">GitHub: {project.repoUrl}</p>}
 
-            {project.featured && (
-              <span className="badge bg-primary">Featured</span>
-            )}
+            {project.featured && <span className="badge bg-primary">Featured</span>}
           </div>
         )}
 
@@ -120,9 +105,7 @@ export default function ProjectsStep() {
               <input
                 className="form-control"
                 value={value.title ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, title: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, title: e.target.value })}
                 placeholder="Enter project name"
                 required
               />
@@ -135,9 +118,7 @@ export default function ProjectsStep() {
               <input
                 className="form-control"
                 value={value.role ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, role: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, role: e.target.value })}
                 placeholder="e.g. Frontend Developer"
               />
             </div>
@@ -209,9 +190,7 @@ export default function ProjectsStep() {
                 label="Tech Stack"
                 name="project-tech-stack"
                 value={value.techStack ?? []}
-                onChange={(techStack) =>
-                  onChange({ ...value, techStack })
-                }
+                onChange={(techStack) => onChange({ ...value, techStack })}
                 placeholder="Type technology and press Enter"
               />
             </div>
@@ -222,9 +201,7 @@ export default function ProjectsStep() {
                 label="Highlights"
                 name="project-highlights"
                 value={value.highlights ?? []}
-                onChange={(highlights) =>
-                  onChange({ ...value, highlights })
-                }
+                onChange={(highlights) => onChange({ ...value, highlights })}
                 placeholder="Add a key outcome and press Enter"
               />
             </div>
@@ -252,9 +229,7 @@ export default function ProjectsStep() {
                 type="url"
                 className="form-control"
                 value={value.liveUrl ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, liveUrl: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, liveUrl: e.target.value })}
                 placeholder="https://example.com"
               />
             </div>
@@ -267,9 +242,7 @@ export default function ProjectsStep() {
                 type="url"
                 className="form-control"
                 value={value.repoUrl ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, repoUrl: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, repoUrl: e.target.value })}
                 placeholder="https://github.com/username/project"
               />
             </div>
@@ -289,10 +262,7 @@ export default function ProjectsStep() {
                 }
               />
 
-              <label
-                htmlFor="project-featured"
-                className="form-check-label"
-              >
+              <label htmlFor="project-featured" className="form-check-label">
                 Featured Project
               </label>
             </div>

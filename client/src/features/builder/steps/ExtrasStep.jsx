@@ -1,4 +1,3 @@
-
 import { usePortfolio } from '../../../store/usePortfolio';
 import ListEditor from '../../../components/form/ListEditor';
 import TextInput from '../../../components/form/TextInput';
@@ -6,15 +5,7 @@ import TextArea from '../../../components/form/TextArea';
 import DateRange from '../../../components/form/DateRange';
 import TagInput from '../../../components/form/TagInput';
 
-const LINK_PLATFORMS = [
-  'github',
-  'linkedin',
-  'twitter',
-  'behance',
-  'dribbble',
-  'website',
-  'other',
-];
+const LINK_PLATFORMS = ['github', 'linkedin', 'twitter', 'behance', 'dribbble', 'website', 'other'];
 
 function Field({ label, value, onChange, placeholder }) {
   return (
@@ -34,16 +25,8 @@ function CertificationForm({ value, onChange }) {
 
   return (
     <>
-      <Field
-        label="Certificate Name"
-        value={value.name}
-        onChange={(v) => update('name', v)}
-      />
-      <Field
-        label="Issuer"
-        value={value.issuer}
-        onChange={(v) => update('issuer', v)}
-      />
+      <Field label="Certificate Name" value={value.name} onChange={(v) => update('name', v)} />
+      <Field label="Issuer" value={value.issuer} onChange={(v) => update('issuer', v)} />
       <Field
         label="Issue Date"
         value={value.issueDate}
@@ -120,16 +103,8 @@ function AwardForm({ value, onChange }) {
 
   return (
     <>
-      <Field
-        label="Award Title"
-        value={value.title}
-        onChange={(v) => update('title', v)}
-      />
-      <Field
-        label="Issuer"
-        value={value.issuer}
-        onChange={(v) => update('issuer', v)}
-      />
+      <Field label="Award Title" value={value.title} onChange={(v) => update('title', v)} />
+      <Field label="Issuer" value={value.issuer} onChange={(v) => update('issuer', v)} />
       <Field
         label="Date"
         value={value.date}
@@ -153,11 +128,7 @@ function VolunteeringForm({ value, onChange }) {
 
   return (
     <>
-      <Field
-        label="Role"
-        value={value.role}
-        onChange={(v) => update('role', v)}
-      />
+      <Field label="Role" value={value.role} onChange={(v) => update('role', v)} />
       <Field
         label="Organization"
         value={value.organization}
@@ -349,9 +320,7 @@ function ExtraSection({ section, portfolio, addItem, updateItem, removeItem }) {
         onDelete={(id) => removeItem(section.key, id)}
         getItemTitle={section.getTitle}
         emptyMessage={section.emptyMessage}
-        renderForm={({ value, onChange }) => (
-          <Form value={value} onChange={onChange} />
-        )}
+        renderForm={({ value, onChange }) => <Form value={value} onChange={onChange} />}
         renderItem={section.renderItem}
       />
     </details>
@@ -359,13 +328,7 @@ function ExtraSection({ section, portfolio, addItem, updateItem, removeItem }) {
 }
 
 export default function ExtrasStep() {
-  const {
-    portfolio,
-    updateSection,
-    addItem,
-    updateItem,
-    removeItem,
-  } = usePortfolio();
+  const { portfolio, updateSection, addItem, updateItem, removeItem } = usePortfolio();
 
   return (
     <section className="builder-step">

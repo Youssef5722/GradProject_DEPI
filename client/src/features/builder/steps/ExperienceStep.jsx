@@ -1,4 +1,3 @@
-
 import { usePortfolio } from '../../../store/usePortfolio.js';
 import ListEditor from '../../../components/form/ListEditor.jsx';
 import DateRange from '../../../components/form/DateRange.jsx';
@@ -17,13 +16,7 @@ const EMPTY_EXPERIENCE = {
   techUsed: [],
 };
 
-const EMPLOYMENT_TYPES = [
-  'full-time',
-  'part-time',
-  'internship',
-  'freelance',
-  'contract',
-];
+const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'internship', 'freelance', 'contract'];
 
 export default function ExperienceStep() {
   const { portfolio, addItem, updateItem, removeItem } = usePortfolio();
@@ -42,9 +35,7 @@ export default function ExperienceStep() {
     <section>
       <h2 className="h4 mb-2">Work Experience</h2>
 
-      <p className="text-muted">
-        Add your jobs, internships, and freelance experience.
-      </p>
+      <p className="text-muted">Add your jobs, internships, and freelance experience.</p>
 
       <ListEditor
         title="Experience"
@@ -59,18 +50,14 @@ export default function ExperienceStep() {
           <div>
             <h3 className="h6 mb-1">{item.role}</h3>
 
-            <p className="text-muted mb-1">
-              {item.company}
-            </p>
+            <p className="text-muted mb-1">{item.company}</p>
 
             <p className="small mb-1">
               {item.startDate || 'Start date not set'} –{' '}
               {item.isCurrent ? 'Present' : item.endDate || 'Not set'}
             </p>
 
-            {item.description && (
-              <p className="mb-0">{item.description}</p>
-            )}
+            {item.description && <p className="mb-0">{item.description}</p>}
           </div>
         )}
         renderForm={({ value, onChange }) => (
@@ -81,9 +68,7 @@ export default function ExperienceStep() {
               <input
                 className="form-control"
                 value={value.role ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, role: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, role: e.target.value })}
                 placeholder="e.g. Frontend Developer"
                 required
               />
@@ -95,9 +80,7 @@ export default function ExperienceStep() {
               <input
                 className="form-control"
                 value={value.company ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, company: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, company: e.target.value })}
                 placeholder="Company name"
                 required
               />
@@ -109,9 +92,7 @@ export default function ExperienceStep() {
               <select
                 className="form-select"
                 value={value.type ?? 'full-time'}
-                onChange={(e) =>
-                  onChange({ ...value, type: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, type: e.target.value })}
               >
                 {EMPLOYMENT_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -127,9 +108,7 @@ export default function ExperienceStep() {
               <input
                 className="form-control"
                 value={value.location ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, location: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, location: e.target.value })}
                 placeholder="City, Country"
               />
             </div>
@@ -142,9 +121,7 @@ export default function ExperienceStep() {
                 onChange({
                   ...value,
                   startDate: dates.startDate,
-                  endDate: dates.isCurrent
-                    ? null
-                    : dates.endDate || null,
+                  endDate: dates.isCurrent ? null : dates.endDate || null,
                   isCurrent: dates.isCurrent,
                 })
               }
