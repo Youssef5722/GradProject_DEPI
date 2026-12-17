@@ -170,9 +170,11 @@ export default function ProjectsStep() {
                 value={value.description ?? ''}
                 generateLabel={
                   value.description?.trim()
-                    ? 'Improve Description with AI'
+                    ? 'Optimize Description'
                     : 'Generate Description with AI'
                 }
+                compareOriginal
+                discardLabel="Reject"
                 disabled={
                   !value.title?.trim() ||
                   (!value.description?.trim() &&

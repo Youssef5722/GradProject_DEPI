@@ -80,6 +80,7 @@ export default function AboutStep() {
             source: 'ai',
           })
         }
+        discardLabel="Cancel"
         disabled={!hasAboutContext}
         disabledReason="Add your headline and at least one skill or project before generating."
       />

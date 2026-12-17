@@ -8,6 +8,8 @@ export default function AiAssist({
   generateLabel,
   disabled = false,
   disabledReason = '',
+  compareOriginal = false,
+  discardLabel = 'Discard',
 }) {
   const [status, setStatus] = useState('idle');
   const [suggestion, setSuggestion] = useState('');
@@ -110,9 +112,35 @@ export default function AiAssist({
             </span>
           </div>
 
-          <p className="mb-3" style={{ whiteSpace: 'pre-wrap' }}>
-            {suggestion}
-          </p>
+          {compareOriginal ? (
+            <div className="row g-3 mb-3">
+              <div className="col-12 col-md-6">
+                <div className="border rounded p-2 bg-white h-100">
+                  <div className="small fw-semibold text-muted mb-1">
+                    Original
+                  </div>
+                  <p className="mb-0 small" style={{ whiteSpace: 'pre-wrap' }}>
+                    {value?.trim() ? value : 'No draft description yet.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="col-12 col-md-6">
+                <div className="border border-primary-subtle rounded p-2 bg-white h-100">
+                  <div className="small fw-semibold text-primary mb-1">
+                    AI Suggested Revision
+                  </div>
+                  <p className="mb-0 small" style={{ whiteSpace: 'pre-wrap' }}>
+                    {suggestion}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="mb-3" style={{ whiteSpace: 'pre-wrap' }}>
+              {suggestion}
+            </p>
+          )}
 
           <div className="d-flex flex-wrap gap-2">
             <button
@@ -136,7 +164,7 @@ export default function AiAssist({
               className="btn btn-outline-secondary btn-sm"
               onClick={handleDiscard}
             >
-              Discard
+              {discardLabel}
             </button>
           </div>
         </div>
