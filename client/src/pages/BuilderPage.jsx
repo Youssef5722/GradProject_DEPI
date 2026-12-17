@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useState } from 'react';
 import { usePortfolio } from '../store/usePortfolio';

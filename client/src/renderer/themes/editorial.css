@@ -1,0 +1,153 @@
+/* Editorial — Centered magazine masthead, Playfair Display serif, drop-cap & featured lead project */
+
+.tpl-editorial {
+  --pg-primary: #b45309;
+  --pg-on-primary: #ffffff;
+  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) 12%, transparent);
+  --pg-primary-border: color-mix(in srgb, var(--pg-primary) 30%, var(--pg-border));
+  --pg-accent-ink: color-mix(in srgb, var(--pg-primary) 82%, #000000);
+  --pg-secondary: #292524;
+  --pg-bg: #faf7f2;
+  --pg-surface: #f4efe6;
+  --pg-surface-alt: #eae2d4;
+  --pg-text: #1c1917;
+  --pg-text-muted: #57534e;
+  --pg-border: #d6cbb9;
+  --pg-radius: 2px;
+  --pg-font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --pg-font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+.tpl-editorial[data-theme='dark'] {
+  --pg-bg: #161412;
+  --pg-surface: #1f1c19;
+  --pg-surface-alt: #2a2520;
+  --pg-text: #f5f0e8;
+  --pg-text-muted: #c7bfb2;
+  --pg-border: #3a332b;
+  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) 20%, transparent);
+  --pg-accent-ink: color-mix(in srgb, var(--pg-primary) 75%, #ffffff);
+}
+
+.tpl-editorial .pg-container {
+  max-width: 980px;
+}
+
+.tpl-editorial .pg-nav {
+  background-color: var(--pg-bg);
+}
+
+.tpl-editorial .pg-nav-inner {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding-top: 20px;
+  padding-bottom: 14px;
+}
+
+.tpl-editorial .pg-brand {
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+}
+
+.tpl-editorial .pg-nav-links {
+  justify-content: center;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.tpl-editorial .pg-hero {
+  flex-direction: column;
+  text-align: center;
+  align-items: center;
+  border-bottom: 2px double var(--pg-border);
+  padding-top: 52px;
+  padding-bottom: 48px;
+}
+
+.tpl-editorial .pg-hero-body {
+  align-items: center;
+  max-width: 680px;
+}
+
+.tpl-editorial .pg-avatar {
+  width: 120px;
+  height: 148px;
+  border-radius: 2px;
+}
+
+.tpl-editorial .pg-badge {
+  align-self: center;
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.tpl-editorial .pg-title {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  letter-spacing: -0.02em;
+}
+
+.tpl-editorial .pg-hero-meta {
+  justify-content: center;
+}
+
+.tpl-editorial .pg-section-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: clamp(1.5rem, 3.2vw, 2rem);
+}
+
+.tpl-editorial .pg-section-title::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background-color: var(--pg-primary-border);
+}
+
+.tpl-editorial .pg-prose {
+  font-size: 1.08rem;
+  line-height: 1.8;
+}
+
+.tpl-editorial .pg-prose::first-letter {
+  float: left;
+  font-family: var(--pg-font-heading);
+  font-size: 3.1rem;
+  line-height: 0.85;
+  padding-right: 10px;
+  padding-top: 4px;
+  font-weight: 700;
+  color: var(--pg-accent-ink);
+}
+
+.tpl-editorial .pg-tag {
+  border-radius: 0;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+}
+
+@media (min-width: 768px) {
+  .tpl-editorial .pg-project-card.is-featured:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .tpl-editorial .pg-project-card.is-featured:first-child:has(.pg-card-media) {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  .tpl-editorial .pg-project-card.is-featured:first-child:has(.pg-card-media) .pg-card-media {
+    border-bottom: none;
+    border-right: 1px solid var(--pg-border);
+  }
+
+  .tpl-editorial .pg-project-card.is-featured:first-child:has(.pg-card-media) .pg-project-img {
+    height: 100%;
+    min-height: 260px;
+  }
+}

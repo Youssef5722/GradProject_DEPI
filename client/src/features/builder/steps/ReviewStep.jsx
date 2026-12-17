@@ -1,48 +1,7 @@
 import { Link } from 'react-router-dom';
+import { getTemplate, templates } from '../../../renderer/registry.js';
+import { getPublishReadinessChecks } from '../../../renderer/validatePortfolio.js';
 import { usePortfolio } from '../../../store/usePortfolio';
-import { validateEmail } from '../../../utils/validation';
-
-const REQUIRED_PUBLISH_CHECKS = [
-  {
-    key: 'fullName',
-    label: 'Full Name',
-    step: 'basics',
-    isComplete: (portfolio) => Boolean(portfolio?.profile?.fullName?.trim()),
-  },
-  {
-    key: 'headline',
-    label: 'Headline',
-    step: 'basics',
-    isComplete: (portfolio) => Boolean(portfolio?.profile?.headline?.trim()),
-  },
-  {
-    key: 'email',
-    label: 'Valid Email Address',
-    step: 'basics',
-    isComplete: (portfolio) => {
-      const email = portfolio?.profile?.email?.trim() || '';
-      return Boolean(email) && !validateEmail(email);
-    },
-  },
-  {
-    key: 'about',
-    label: 'About Me Summary',
-    step: 'about',
-    isComplete: (portfolio) => Boolean(portfolio?.about?.text?.trim()),
-  },
-  {
-    key: 'projects',
-    label: 'At least 1 Project',
-    step: 'projects',
-    isComplete: (portfolio) => (portfolio?.projects || []).length > 0,
-  },
-  {
-    key: 'templateId',
-    label: 'Template Selected',
-    step: 'review',
-    isComplete: (portfolio) => Boolean(portfolio?.settings?.templateId?.trim()),
-  },
-];
 
 const REVIEW_SECTIONS = [
   {
@@ -104,10 +63,21 @@ export default function ReviewStep() {
 
   const settings = portfolio?.settings || {};
   const theme = settings.theme || {};
-  const missingRequired = REQUIRED_PUBLISH_CHECKS.filter((item) => !item.isComplete(portfolio));
+  const activeTemplate = getTemplate(settings.templateId);
+  const readinessChecks = getPublishReadinessChecks(portfolio);
+  const missingRequired = readinessChecks.filter((item) => !item.complete);
 
   const handleTemplateChange = (value) => {
-    updateSettings({ templateId: value });
+    const nextTemplate = getTemplate(value);
+    updateSettings({
+      templateId: nextTemplate.id,
+      theme: {
+        ...theme,
+        secondaryColor: nextTemplate.defaultTheme.secondaryColor,
+        fontHeading: nextTemplate.defaultTheme.fontHeading,
+        fontBody: nextTemplate.defaultTheme.fontBody,
+      },
+    });
   };
 
   const handleColorChange = (value) => {
@@ -144,15 +114,13 @@ export default function ReviewStep() {
         </h3>
 
         <ul className="list-unstyled mb-0 small">
-          {REQUIRED_PUBLISH_CHECKS.map((item) => {
-            const complete = item.isComplete(portfolio);
-
+          {readinessChecks.map((item) => {
             return (
               <li key={item.key} className="d-flex justify-content-between align-items-center py-1">
                 <span>
-                  {complete ? '✓' : '○'} {item.label}
+                  {item.complete ? '✓' : '○'} {item.label}
                 </span>
-                {!complete && item.step !== 'review' && (
+                {!item.complete && item.step !== 'review' && (
                   <Link to={`/builder/${item.step}`}>Complete</Link>
                 )}
               </li>
@@ -180,36 +148,47 @@ export default function ReviewStep() {
         })}
       </div>
 
-      <div className="review-style-settings">
-        <h3>Portfolio Style</h3>
+      <div className="review-style-settings mt-4">
+        <h3 className="h5 mb-3">Portfolio Style</h3>
 
-        <div className="style-field">
-          <label htmlFor="templateId">Template</label>
+        <div className="style-field mb-3">
+          <label htmlFor="templateId" className="form-label">
+            Template
+          </label>
           <select
             id="templateId"
-            value={settings.templateId || 'modern'}
+            className="form-select"
+            value={activeTemplate.id}
             onChange={(e) => handleTemplateChange(e.target.value)}
           >
-            <option value="modern">Modern</option>
-            <option value="minimal">Minimal</option>
-            <option value="creative">Creative</option>
+            {templates.map((tpl) => (
+              <option key={tpl.id} value={tpl.id}>
+                {tpl.name}
+              </option>
+            ))}
           </select>
         </div>
 
-        <div className="style-field">
-          <label htmlFor="primaryColor">Primary Color</label>
+        <div className="style-field mb-3">
+          <label htmlFor="primaryColor" className="form-label">
+            Primary Color
+          </label>
           <input
             id="primaryColor"
             type="color"
-            value={theme.primaryColor || '#0D9488'}
+            className="form-control form-control-color"
+            value={theme.primaryColor || activeTemplate.defaultTheme.primaryColor}
             onChange={(e) => handleColorChange(e.target.value)}
           />
         </div>
 
-        <div className="style-field">
-          <label htmlFor="themeMode">Appearance</label>
+        <div className="style-field mb-3">
+          <label htmlFor="themeMode" className="form-label">
+            Appearance
+          </label>
           <select
             id="themeMode"
+            className="form-select"
             value={theme.mode || 'light'}
             onChange={(e) => handleModeChange(e.target.value)}
           >

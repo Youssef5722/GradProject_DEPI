@@ -1,0 +1,140 @@
+/* Dark Terminal — Monospace CLI chrome, dot-matrix backdrop & dashed timeline rail */
+
+.tpl-dark-terminal {
+  --pg-primary: #16a34a;
+  --pg-on-primary: #ffffff;
+  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) 12%, transparent);
+  --pg-primary-border: color-mix(in srgb, var(--pg-primary) 34%, var(--pg-border));
+  --pg-accent-ink: color-mix(in srgb, var(--pg-primary) 80%, #000000);
+  --pg-secondary: #1e293b;
+  --pg-bg: #f8fafc;
+  --pg-surface: #ffffff;
+  --pg-surface-alt: #f1f5f9;
+  --pg-text: #0f172a;
+  --pg-text-muted: #475569;
+  --pg-border: #cbd5e1;
+  --pg-radius: 4px;
+  --pg-font-heading: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pg-font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  background-image: radial-gradient(var(--pg-border) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.tpl-dark-terminal[data-theme='dark'] {
+  --pg-bg: #0b1118;
+  --pg-surface: #111b24;
+  --pg-surface-alt: #182633;
+  --pg-text: #e2e8f0;
+  --pg-text-muted: #94a3b8;
+  --pg-border: #243647;
+  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) 18%, transparent);
+  --pg-accent-ink: color-mix(in srgb, var(--pg-primary) 75%, #ffffff);
+}
+
+.tpl-dark-terminal .pg-container {
+  max-width: 920px;
+}
+
+.tpl-dark-terminal .pg-terminal-bar {
+  background-color: var(--pg-surface-alt);
+  border-bottom: 1px solid var(--pg-border);
+  font-family: var(--pg-font-heading);
+  font-size: 0.78rem;
+  color: var(--pg-text-muted);
+}
+
+.tpl-dark-terminal .pg-terminal-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.tpl-dark-terminal .pg-terminal-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tpl-dark-terminal .pg-terminal-dots i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--pg-primary);
+  opacity: 0.75;
+}
+
+.tpl-dark-terminal .pg-terminal-dots i:nth-child(2) {
+  opacity: 0.45;
+}
+
+.tpl-dark-terminal .pg-terminal-dots i:nth-child(3) {
+  opacity: 0.25;
+}
+
+.tpl-dark-terminal .pg-nav {
+  border-bottom: 2px solid var(--pg-primary-border);
+}
+
+.tpl-dark-terminal .pg-nav-links,
+.tpl-dark-terminal .pg-date,
+.tpl-dark-terminal .pg-tag,
+.tpl-dark-terminal .pg-eyebrow,
+.tpl-dark-terminal .pg-footer {
+  font-family: var(--pg-font-heading);
+}
+
+.tpl-dark-terminal .pg-brand::before {
+  content: '$ ';
+  color: var(--pg-accent-ink);
+}
+
+.tpl-dark-terminal .pg-hero {
+  background-color: var(--pg-surface);
+  border: 1px solid var(--pg-border);
+  border-top: none;
+  border-bottom-left-radius: var(--pg-radius);
+  border-bottom-right-radius: var(--pg-radius);
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+.tpl-dark-terminal .pg-avatar {
+  border-radius: 8px;
+}
+
+.tpl-dark-terminal .pg-section {
+  border-top-style: dashed;
+}
+
+.tpl-dark-terminal .pg-section-title {
+  font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+  letter-spacing: -0.02em;
+}
+
+.tpl-dark-terminal .pg-section-title::before {
+  content: '> ';
+  color: var(--pg-accent-ink);
+}
+
+.tpl-dark-terminal .pg-card {
+  border-left: 3px solid var(--pg-primary);
+}
+
+.tpl-dark-terminal .pg-timeline-card {
+  border-left: 2px dashed var(--pg-primary-border);
+}
+
+.tpl-dark-terminal .pg-tag {
+  border-radius: 3px;
+  font-size: 0.8rem;
+}
+
+.tpl-dark-terminal .pg-footer-inner::before {
+  content: '[EOF]';
+  color: var(--pg-accent-ink);
+}

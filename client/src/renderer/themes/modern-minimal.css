@@ -1,0 +1,69 @@
+/* Modern Minimal — Swiss two-column rail layout & crisp geometric sans */
+
+.tpl-modern-minimal {
+  --pg-primary: #2563eb;
+  --pg-on-primary: #ffffff;
+  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) 12%, transparent);
+  --pg-primary-border: color-mix(in srgb, var(--pg-primary) 28%, var(--pg-border));
+  --pg-accent-ink: color-mix(in srgb, var(--pg-primary) 85%, #000000);
+  --pg-secondary: #0f172a;
+  --pg-bg: #ffffff;
+  --pg-surface: #f8fafc;
+  --pg-surface-alt: #f1f5f9;
+  --pg-text: #0f172a;
+  --pg-text-muted: #475569;
+  --pg-border: #e2e8f0;
+  --pg-radius: 10px;
+  --pg-font-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --pg-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.tpl-modern-minimal[data-theme='dark'] {
+  --pg-bg: #0b0f19;
+  --pg-surface: #111827;
+  --pg-surface-alt: #1e293b;
+  --pg-text: #f1f5f9;
+  --pg-text-muted: #cbd5e1;
+  --pg-border: #263244;
+  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) 20%, transparent);
+  --pg-accent-ink: color-mix(in srgb, var(--pg-primary) 72%, #ffffff);
+}
+
+.tpl-modern-minimal .pg-header {
+  background-color: var(--pg-surface);
+}
+
+.tpl-modern-minimal .pg-hero {
+  gap: 36px;
+}
+
+.tpl-modern-minimal .pg-avatar {
+  width: 120px;
+  height: 120px;
+}
+
+.tpl-modern-minimal .pg-section-title {
+  display: inline-block;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--pg-primary);
+}
+
+@media (min-width: 860px) {
+  .tpl-modern-minimal .pg-section-grid {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+  }
+
+  .tpl-modern-minimal .pg-section-head {
+    position: sticky;
+    top: 24px;
+  }
+
+  .tpl-modern-minimal .pg-section-title {
+    margin-bottom: 0;
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+}
