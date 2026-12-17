@@ -9,7 +9,7 @@ const EMPTY_EDUCATION = {
   degree: '',
   fieldOfStudy: '',
   startDate: '',
-  endDate: '',
+  endDate: null,
   isCurrent: false,
 };
 
@@ -46,12 +46,14 @@ function EducationForm({ value, onChange }) {
 
       <DateRange
         startDate={value.startDate || ''}
-        endDate={value.endDate || ''}
-        isCurrent={value.isCurrent || false}
+        endDate={value.endDate ?? ''}
+        isCurrent={Boolean(value.isCurrent)}
         onChange={(dates) =>
           onChange({
             ...value,
-            ...dates,
+            startDate: dates.startDate,
+            endDate: dates.isCurrent ? null : dates.endDate || null,
+            isCurrent: dates.isCurrent,
           })
         }
       />

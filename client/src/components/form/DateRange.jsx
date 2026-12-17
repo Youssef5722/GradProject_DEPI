@@ -19,7 +19,7 @@ export default function DateRange({
   function handleCurrentChange(checked) {
     onChange?.({
       startDate,
-      endDate: checked ? '' : endDate,
+      endDate: checked ? null : endDate || null,
       isCurrent: checked,
     });
   }
@@ -36,7 +36,7 @@ export default function DateRange({
             id="startDate"
             type="month"
             className="form-control"
-            value={startDate}
+            value={startDate ?? ''}
             onChange={(event) =>
               handleChange('startDate', event.target.value)
             }
@@ -53,7 +53,7 @@ export default function DateRange({
             id="endDate"
             type="month"
             className="form-control"
-            value={endDate}
+            value={endDate ?? ''}
             onChange={(event) =>
               handleChange('endDate', event.target.value)
             }

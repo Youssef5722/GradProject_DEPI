@@ -126,9 +126,16 @@ function VolunteeringForm({ value, onChange }) {
 
       <DateRange
         startDate={value.startDate || ''}
-        endDate={value.endDate || ''}
-        isCurrent={value.isCurrent || false}
-        onChange={(dates) => onChange({ ...value, ...dates })}
+        endDate={value.endDate ?? ''}
+        isCurrent={Boolean(value.isCurrent)}
+        onChange={(dates) =>
+          onChange({
+            ...value,
+            startDate: dates.startDate,
+            endDate: dates.isCurrent ? null : dates.endDate || null,
+            isCurrent: dates.isCurrent,
+          })
+        }
       />
 
       <TextArea
@@ -206,7 +213,7 @@ const EXTRA_SECTIONS = [
       role: '',
       organization: '',
       startDate: '',
-      endDate: '',
+      endDate: null,
       isCurrent: false,
       description: '',
     },
