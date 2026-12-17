@@ -12,6 +12,7 @@ const EMPTY_PROJECT = {
   descriptionSource: 'manual',
   role: '',
   techStack: [],
+  highlights: [],
   liveUrl: '',
   repoUrl: '',
   imageUrl: '',
@@ -58,6 +59,14 @@ export default function ProjectsStep() {
             )}
 
             <p className="mb-2">{project.description}</p>
+
+            {project.highlights?.length > 0 && (
+              <ul className="small mb-2 ps-3">
+                {project.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+            )}
 
             {project.imageUrl && (
               <img
@@ -170,6 +179,7 @@ export default function ProjectsStep() {
                     description: value.description,
                     role: value.role,
                     techStack: value.techStack,
+                    highlights: value.highlights,
                     tone: portfolio?.about?.tone || 'Professional',
                   });
 
@@ -195,6 +205,19 @@ export default function ProjectsStep() {
                   onChange({ ...value, techStack })
                 }
                 placeholder="Type technology and press Enter"
+              />
+            </div>
+
+            {/* Highlights */}
+            <div className="mb-3">
+              <TagInput
+                label="Highlights"
+                name="project-highlights"
+                value={value.highlights ?? []}
+                onChange={(highlights) =>
+                  onChange({ ...value, highlights })
+                }
+                placeholder="Add a key outcome and press Enter"
               />
             </div>
 
