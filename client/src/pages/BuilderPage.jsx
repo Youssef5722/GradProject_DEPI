@@ -106,7 +106,8 @@ function stepHasErrors(portfolio, slug) {
 
   const requiredFieldsMissing =
     !profile.fullName?.trim() ||
-    !profile.headline?.trim();
+    !profile.headline?.trim() ||
+    !profile.email?.trim();
 
   const invalidEmail = !isValidEmail(profile.email);
 

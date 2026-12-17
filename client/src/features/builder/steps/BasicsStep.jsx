@@ -48,7 +48,7 @@ export default function BasicsStep() {
     if (field === 'fullName' || field === 'headline') {
       error = validateRequired(value);
     } else if (field === 'email') {
-      error = validateEmail(value);
+      error = validateRequired(value) || validateEmail(value);
     } else if (field === 'website') {
       error = validateUrl(value);
     }
@@ -130,6 +130,7 @@ export default function BasicsStep() {
             validateField('email', event.target.value)
           }
           error={errors.email}
+          required
         />
 
         <TextInput

@@ -69,6 +69,7 @@ export default function AboutStep() {
         }}
         placeholder="Write a short introduction about yourself, your experience, and your goals..."
         rows={7}
+        required
       />
 
       <AiAssist
