@@ -1,8 +1,8 @@
 
-import { usePortfolio } from '../../store/usePortfolio.js';
-import ListEditor from '../../components/form/ListEditor.jsx';
-import DateRange from '../../components/form/DateRange.jsx';
-import TextArea from '../../components/form/TextArea.jsx';
+import { usePortfolio } from '../../../store/usePortfolio.js';
+import ListEditor from '../../../components/form/ListEditor.jsx';
+import DateRange from '../../../components/form/DateRange.jsx';
+import TextArea from '../../../components/form/TextArea.jsx';
 
 const EMPTY_EXPERIENCE = {
   role: '',

@@ -12,7 +12,7 @@ import BasicsStep from '../features/builder/steps/BasicsStep';
 import AboutStep from '../features/builder/steps/AboutStep';
 import SkillsStep from '../features/builder/steps/SkillsStep';
 import ProjectsStep from '../features/builder/steps/ProjectsStep';
-import ExperienceStep from '../features/builder/ExperienceStep.jsx';
+import ExperienceStep from '../features/builder/steps/ExperienceStep.jsx';
 import EducationStep from '../features/builder/steps/EducationStep';
 import ExtrasStep from '../features/builder/steps/ExtrasStep';
 import ReviewStep from '../features/builder/steps/ReviewStep';
