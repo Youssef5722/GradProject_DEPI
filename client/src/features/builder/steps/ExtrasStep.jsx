@@ -65,7 +65,24 @@ function CertificationForm({ value, onChange }) {
   );
 }
 
+const LANGUAGE_PROFICIENCIES = [
+  { value: 'basic', label: 'Basic' },
+  { value: 'conversational', label: 'Conversational' },
+  { value: 'fluent', label: 'Fluent' },
+  { value: 'native', label: 'Native' },
+];
+
 function LanguageForm({ value, onChange }) {
+  function handleProficiencyChange(proficiency) {
+    const next = { ...value };
+    if (proficiency) {
+      next.proficiency = proficiency;
+    } else {
+      delete next.proficiency;
+    }
+    onChange(next);
+  }
+
   return (
     <>
       <Field
@@ -74,12 +91,24 @@ function LanguageForm({ value, onChange }) {
         onChange={(v) => onChange({ ...value, name: v })}
         placeholder="English"
       />
-      <Field
-        label="Proficiency"
-        value={value.proficiency}
-        onChange={(v) => onChange({ ...value, proficiency: v })}
-        placeholder="Native, Fluent, Intermediate..."
-      />
+      <div className="mb-3">
+        <label htmlFor="language-proficiency" className="form-label">
+          Proficiency
+        </label>
+        <select
+          id="language-proficiency"
+          className="form-select"
+          value={value.proficiency || ''}
+          onChange={(event) => handleProficiencyChange(event.target.value)}
+        >
+          <option value="">Select proficiency (optional)</option>
+          {LANGUAGE_PROFICIENCIES.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
     </>
   );
 }
@@ -233,7 +262,6 @@ const EXTRA_SECTIONS = [
     emptyMessage: 'No languages added yet.',
     initialValue: {
       name: '',
-      proficiency: '',
     },
     getTitle: (item) => item.name || 'New Language',
     renderItem: (item) => (
