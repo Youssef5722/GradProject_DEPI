@@ -1,4 +1,3 @@
-
 export default function TextArea({
   label,
   name,
@@ -37,10 +36,11 @@ export default function TextArea({
         required={required}
         disabled={disabled}
         aria-invalid={Boolean(error)}
-        aria-describedby={[
-          error ? `${inputId}-error` : null,
-          maxLength ? `${inputId}-counter` : null,
-        ].filter(Boolean).join(' ') || undefined}
+        aria-describedby={
+          [error ? `${inputId}-error` : null, maxLength ? `${inputId}-counter` : null]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
       />
 
       <div className="d-flex justify-content-between mt-1">
@@ -53,10 +53,7 @@ export default function TextArea({
         </div>
 
         {maxLength && (
-          <small
-            id={`${inputId}-counter`}
-            className="text-muted"
-          >
+          <small id={`${inputId}-counter`} className="text-muted">
             {currentLength}/{maxLength}
           </small>
         )}

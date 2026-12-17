@@ -1,6 +1,48 @@
-
 import { Link } from 'react-router-dom';
 import { usePortfolio } from '../../../store/usePortfolio';
+import { validateEmail } from '../../../utils/validation';
+
+const REQUIRED_PUBLISH_CHECKS = [
+  {
+    key: 'fullName',
+    label: 'Full Name',
+    step: 'basics',
+    isComplete: (portfolio) => Boolean(portfolio?.profile?.fullName?.trim()),
+  },
+  {
+    key: 'headline',
+    label: 'Headline',
+    step: 'basics',
+    isComplete: (portfolio) => Boolean(portfolio?.profile?.headline?.trim()),
+  },
+  {
+    key: 'email',
+    label: 'Valid Email Address',
+    step: 'basics',
+    isComplete: (portfolio) => {
+      const email = portfolio?.profile?.email?.trim() || '';
+      return Boolean(email) && !validateEmail(email);
+    },
+  },
+  {
+    key: 'about',
+    label: 'About Me Summary',
+    step: 'about',
+    isComplete: (portfolio) => Boolean(portfolio?.about?.text?.trim()),
+  },
+  {
+    key: 'projects',
+    label: 'At least 1 Project',
+    step: 'projects',
+    isComplete: (portfolio) => (portfolio?.projects || []).length > 0,
+  },
+  {
+    key: 'templateId',
+    label: 'Template Selected',
+    step: 'review',
+    isComplete: (portfolio) => Boolean(portfolio?.settings?.templateId?.trim()),
+  },
+];
 
 const REVIEW_SECTIONS = [
   {
@@ -29,9 +71,8 @@ const REVIEW_SECTIONS = [
   {
     title: 'Skills',
     slug: 'skills',
-    getData: (portfolio) => (portfolio?.skills || []).some(
-      (group) => (group.items || []).length > 0
-    ),
+    getData: (portfolio) =>
+      (portfolio?.skills || []).some((group) => (group.items || []).length > 0),
   },
   {
     title: 'Projects',
@@ -52,7 +93,7 @@ const REVIEW_SECTIONS = [
     title: 'Extras',
     slug: 'extras',
     getData: (portfolio) =>
-      ['certificates', 'languages', 'awards', 'volunteering'].some(
+      ['certificates', 'languages', 'awards', 'volunteering', 'interests', 'links'].some(
         (key) => (portfolio?.[key] || []).length > 0
       ),
   },
@@ -63,6 +104,7 @@ export default function ReviewStep() {
 
   const settings = portfolio?.settings || {};
   const theme = settings.theme || {};
+  const missingRequired = REQUIRED_PUBLISH_CHECKS.filter((item) => !item.isComplete(portfolio));
 
   const handleTemplateChange = (value) => {
     updateSettings({ templateId: value });
@@ -91,6 +133,34 @@ export default function ReviewStep() {
       <h2>Review & Style</h2>
       <p>Review your portfolio information and customize its appearance.</p>
 
+      <div
+        className={`alert ${missingRequired.length === 0 ? 'alert-success' : 'alert-warning'} mb-4`}
+        role="status"
+      >
+        <h3 className="h6 mb-2">
+          {missingRequired.length === 0
+            ? 'Ready to publish'
+            : `Missing ${missingRequired.length} required field(s) for publish`}
+        </h3>
+
+        <ul className="list-unstyled mb-0 small">
+          {REQUIRED_PUBLISH_CHECKS.map((item) => {
+            const complete = item.isComplete(portfolio);
+
+            return (
+              <li key={item.key} className="d-flex justify-content-between align-items-center py-1">
+                <span>
+                  {complete ? '✓' : '○'} {item.label}
+                </span>
+                {!complete && item.step !== 'review' && (
+                  <Link to={`/builder/${item.step}`}>Complete</Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
       <div className="review-sections">
         <h3>Portfolio Summary</h3>
 
@@ -104,9 +174,7 @@ export default function ReviewStep() {
                 <p>{hasData ? 'Data added' : 'No data yet'}</p>
               </div>
 
-              <Link to={`/builder/${section.slug}`}>
-                {hasData ? 'Edit' : 'Add data'}
-              </Link>
+              <Link to={`/builder/${section.slug}`}>{hasData ? 'Edit' : 'Add data'}</Link>
             </div>
           );
         })}

@@ -1,4 +1,3 @@
-
 import ImageUpload from '../../../components/form/ImageUpload';
 import { usePortfolio } from '../../../store/usePortfolio';
 import ListEditor from '../../../components/form/ListEditor';
@@ -12,6 +11,7 @@ const EMPTY_PROJECT = {
   descriptionSource: 'manual',
   role: '',
   techStack: [],
+  highlights: [],
   liveUrl: '',
   repoUrl: '',
   imageUrl: '',
@@ -35,9 +35,7 @@ export default function ProjectsStep() {
     <section>
       <h2 className="h4 mb-2">Your Projects</h2>
 
-      <p className="text-muted">
-        Add the projects you want to showcase in your portfolio.
-      </p>
+      <p className="text-muted">Add the projects you want to showcase in your portfolio.</p>
 
       <ListEditor
         title="Projects"
@@ -53,11 +51,17 @@ export default function ProjectsStep() {
           <div>
             <h3 className="h6">{project.title}</h3>
 
-            {project.role && (
-              <p className="text-muted mb-1">{project.role}</p>
-            )}
+            {project.role && <p className="text-muted mb-1">{project.role}</p>}
 
             <p className="mb-2">{project.description}</p>
+
+            {project.highlights?.length > 0 && (
+              <ul className="small mb-2 ps-3">
+                {project.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+            )}
 
             {project.imageUrl && (
               <img
@@ -84,21 +88,11 @@ export default function ProjectsStep() {
               </div>
             )}
 
-            {project.liveUrl && (
-              <p className="small mb-1">
-                Live: {project.liveUrl}
-              </p>
-            )}
+            {project.liveUrl && <p className="small mb-1">Live: {project.liveUrl}</p>}
 
-            {project.repoUrl && (
-              <p className="small mb-1">
-                GitHub: {project.repoUrl}
-              </p>
-            )}
+            {project.repoUrl && <p className="small mb-1">GitHub: {project.repoUrl}</p>}
 
-            {project.featured && (
-              <span className="badge bg-primary">Featured</span>
-            )}
+            {project.featured && <span className="badge bg-primary">Featured</span>}
           </div>
         )}
 
@@ -111,9 +105,7 @@ export default function ProjectsStep() {
               <input
                 className="form-control"
                 value={value.title ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, title: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, title: e.target.value })}
                 placeholder="Enter project name"
                 required
               />
@@ -126,9 +118,7 @@ export default function ProjectsStep() {
               <input
                 className="form-control"
                 value={value.role ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, role: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, role: e.target.value })}
                 placeholder="e.g. Frontend Developer"
               />
             </div>
@@ -141,12 +131,18 @@ export default function ProjectsStep() {
                 className="form-control"
                 rows="4"
                 value={value.description ?? ''}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const nextSource =
+                    value.descriptionSource === 'ai-optimized' ||
+                    value.descriptionSource === 'ai-edited'
+                      ? 'ai-edited'
+                      : 'manual';
                   onChange({
                     ...value,
                     description: e.target.value,
-                  })
-                }
+                    descriptionSource: nextSource,
+                  });
+                }}
                 placeholder="Describe your project"
                 required
               />
@@ -155,15 +151,24 @@ export default function ProjectsStep() {
                 value={value.description ?? ''}
                 generateLabel={
                   value.description?.trim()
-                    ? 'Improve Description with AI'
+                    ? 'Optimize Description'
                     : 'Generate Description with AI'
                 }
+                compareOriginal
+                discardLabel="Reject"
+                disabled={
+                  !value.title?.trim() ||
+                  (!value.description?.trim() &&
+                    !(value.highlights ?? []).some((item) => item?.trim()))
+                }
+                disabledReason="Enter a project title and a short draft description or highlight first."
                 onGenerate={async () => {
                   const result = await optimizeProjectDescription({
                     title: value.title,
                     description: value.description,
                     role: value.role,
                     techStack: value.techStack,
+                    highlights: value.highlights,
                     tone: portfolio?.about?.tone || 'Professional',
                   });
 
@@ -173,7 +178,7 @@ export default function ProjectsStep() {
                   onChange({
                     ...value,
                     description,
-                    descriptionSource: 'ai-edited',
+                    descriptionSource: 'ai-optimized',
                   })
                 }
               />
@@ -185,10 +190,19 @@ export default function ProjectsStep() {
                 label="Tech Stack"
                 name="project-tech-stack"
                 value={value.techStack ?? []}
-                onChange={(techStack) =>
-                  onChange({ ...value, techStack })
-                }
+                onChange={(techStack) => onChange({ ...value, techStack })}
                 placeholder="Type technology and press Enter"
+              />
+            </div>
+
+            {/* Highlights */}
+            <div className="mb-3">
+              <TagInput
+                label="Highlights"
+                name="project-highlights"
+                value={value.highlights ?? []}
+                onChange={(highlights) => onChange({ ...value, highlights })}
+                placeholder="Add a key outcome and press Enter"
               />
             </div>
 
@@ -215,9 +229,7 @@ export default function ProjectsStep() {
                 type="url"
                 className="form-control"
                 value={value.liveUrl ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, liveUrl: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, liveUrl: e.target.value })}
                 placeholder="https://example.com"
               />
             </div>
@@ -230,9 +242,7 @@ export default function ProjectsStep() {
                 type="url"
                 className="form-control"
                 value={value.repoUrl ?? ''}
-                onChange={(e) =>
-                  onChange({ ...value, repoUrl: e.target.value })
-                }
+                onChange={(e) => onChange({ ...value, repoUrl: e.target.value })}
                 placeholder="https://github.com/username/project"
               />
             </div>
@@ -252,10 +262,7 @@ export default function ProjectsStep() {
                 }
               />
 
-              <label
-                htmlFor="project-featured"
-                className="form-check-label"
-              >
+              <label htmlFor="project-featured" className="form-check-label">
                 Featured Project
               </label>
             </div>

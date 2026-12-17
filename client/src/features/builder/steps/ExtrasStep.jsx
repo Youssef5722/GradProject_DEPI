@@ -1,9 +1,11 @@
-
 import { usePortfolio } from '../../../store/usePortfolio';
 import ListEditor from '../../../components/form/ListEditor';
 import TextInput from '../../../components/form/TextInput';
 import TextArea from '../../../components/form/TextArea';
 import DateRange from '../../../components/form/DateRange';
+import TagInput from '../../../components/form/TagInput';
+
+const LINK_PLATFORMS = ['github', 'linkedin', 'twitter', 'behance', 'dribbble', 'website', 'other'];
 
 function Field({ label, value, onChange, placeholder }) {
   return (
@@ -23,16 +25,8 @@ function CertificationForm({ value, onChange }) {
 
   return (
     <>
-      <Field
-        label="Certificate Name"
-        value={value.name}
-        onChange={(v) => update('name', v)}
-      />
-      <Field
-        label="Issuer"
-        value={value.issuer}
-        onChange={(v) => update('issuer', v)}
-      />
+      <Field label="Certificate Name" value={value.name} onChange={(v) => update('name', v)} />
+      <Field label="Issuer" value={value.issuer} onChange={(v) => update('issuer', v)} />
       <Field
         label="Issue Date"
         value={value.issueDate}
@@ -54,7 +48,24 @@ function CertificationForm({ value, onChange }) {
   );
 }
 
+const LANGUAGE_PROFICIENCIES = [
+  { value: 'basic', label: 'Basic' },
+  { value: 'conversational', label: 'Conversational' },
+  { value: 'fluent', label: 'Fluent' },
+  { value: 'native', label: 'Native' },
+];
+
 function LanguageForm({ value, onChange }) {
+  function handleProficiencyChange(proficiency) {
+    const next = { ...value };
+    if (proficiency) {
+      next.proficiency = proficiency;
+    } else {
+      delete next.proficiency;
+    }
+    onChange(next);
+  }
+
   return (
     <>
       <Field
@@ -63,12 +74,24 @@ function LanguageForm({ value, onChange }) {
         onChange={(v) => onChange({ ...value, name: v })}
         placeholder="English"
       />
-      <Field
-        label="Proficiency"
-        value={value.proficiency}
-        onChange={(v) => onChange({ ...value, proficiency: v })}
-        placeholder="Native, Fluent, Intermediate..."
-      />
+      <div className="mb-3">
+        <label htmlFor="language-proficiency" className="form-label">
+          Proficiency
+        </label>
+        <select
+          id="language-proficiency"
+          className="form-select"
+          value={value.proficiency || ''}
+          onChange={(event) => handleProficiencyChange(event.target.value)}
+        >
+          <option value="">Select proficiency (optional)</option>
+          {LANGUAGE_PROFICIENCIES.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
     </>
   );
 }
@@ -80,16 +103,8 @@ function AwardForm({ value, onChange }) {
 
   return (
     <>
-      <Field
-        label="Award Title"
-        value={value.title}
-        onChange={(v) => update('title', v)}
-      />
-      <Field
-        label="Issuer"
-        value={value.issuer}
-        onChange={(v) => update('issuer', v)}
-      />
+      <Field label="Award Title" value={value.title} onChange={(v) => update('title', v)} />
+      <Field label="Issuer" value={value.issuer} onChange={(v) => update('issuer', v)} />
       <Field
         label="Date"
         value={value.date}
@@ -113,11 +128,7 @@ function VolunteeringForm({ value, onChange }) {
 
   return (
     <>
-      <Field
-        label="Role"
-        value={value.role}
-        onChange={(v) => update('role', v)}
-      />
+      <Field label="Role" value={value.role} onChange={(v) => update('role', v)} />
       <Field
         label="Organization"
         value={value.organization}
@@ -126,9 +137,16 @@ function VolunteeringForm({ value, onChange }) {
 
       <DateRange
         startDate={value.startDate || ''}
-        endDate={value.endDate || ''}
-        isCurrent={value.isCurrent || false}
-        onChange={(dates) => onChange({ ...value, ...dates })}
+        endDate={value.endDate ?? ''}
+        isCurrent={Boolean(value.isCurrent)}
+        onChange={(dates) =>
+          onChange({
+            ...value,
+            startDate: dates.startDate,
+            endDate: dates.isCurrent ? null : dates.endDate || null,
+            isCurrent: dates.isCurrent,
+          })
+        }
       />
 
       <TextArea
@@ -136,6 +154,53 @@ function VolunteeringForm({ value, onChange }) {
         value={value.description || ''}
         onChange={(v) => update('description', v)}
         placeholder="Describe your volunteering experience..."
+      />
+    </>
+  );
+}
+
+function LinkForm({ value, onChange }) {
+  const update = (field, fieldValue) => {
+    onChange({ ...value, [field]: fieldValue });
+  };
+
+  return (
+    <>
+      <div className="mb-3">
+        <label htmlFor="extra-link-platform" className="form-label">
+          Platform
+        </label>
+        <select
+          id="extra-link-platform"
+          className="form-select"
+          value={value.platform || 'github'}
+          onChange={(event) => update('platform', event.target.value)}
+        >
+          {LINK_PLATFORMS.map((platform) => (
+            <option key={platform} value={platform}>
+              {platform.charAt(0).toUpperCase() + platform.slice(1)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <TextInput
+        name="extra-link-label"
+        label={value.platform === 'other' ? 'Label *' : 'Label (optional)'}
+        value={value.label || ''}
+        onChange={(v) => update('label', v)}
+        placeholder="e.g. Portfolio Blog"
+        required={value.platform === 'other'}
+      />
+
+      <TextInput
+        name="extra-link-url"
+        label="URL"
+        type="url"
+        value={value.url || ''}
+        onChange={(v) => update('url', v)}
+        placeholder="https://example.com"
+        required
       />
     </>
   );
@@ -168,7 +233,6 @@ const EXTRA_SECTIONS = [
     emptyMessage: 'No languages added yet.',
     initialValue: {
       name: '',
-      proficiency: '',
     },
     getTitle: (item) => item.name || 'New Language',
     renderItem: (item) => (
@@ -206,7 +270,7 @@ const EXTRA_SECTIONS = [
       role: '',
       organization: '',
       startDate: '',
-      endDate: '',
+      endDate: null,
       isCurrent: false,
       description: '',
     },
@@ -218,6 +282,24 @@ const EXTRA_SECTIONS = [
       </>
     ),
     Form: VolunteeringForm,
+  },
+  {
+    key: 'links',
+    title: 'Links',
+    emptyMessage: 'No links added yet.',
+    initialValue: {
+      platform: 'github',
+      label: '',
+      url: '',
+    },
+    getTitle: (item) => item.label || item.platform || 'New Link',
+    renderItem: (item) => (
+      <>
+        <strong>{item.label || item.platform}</strong>
+        <p>{item.url}</p>
+      </>
+    ),
+    Form: LinkForm,
   },
 ];
 
@@ -238,9 +320,7 @@ function ExtraSection({ section, portfolio, addItem, updateItem, removeItem }) {
         onDelete={(id) => removeItem(section.key, id)}
         getItemTitle={section.getTitle}
         emptyMessage={section.emptyMessage}
-        renderForm={({ value, onChange }) => (
-          <Form value={value} onChange={onChange} />
-        )}
+        renderForm={({ value, onChange }) => <Form value={value} onChange={onChange} />}
         renderItem={section.renderItem}
       />
     </details>
@@ -248,12 +328,7 @@ function ExtraSection({ section, portfolio, addItem, updateItem, removeItem }) {
 }
 
 export default function ExtrasStep() {
-  const {
-    portfolio,
-    addItem,
-    updateItem,
-    removeItem,
-  } = usePortfolio();
+  const { portfolio, updateSection, addItem, updateItem, removeItem } = usePortfolio();
 
   return (
     <section className="builder-step">
@@ -271,6 +346,19 @@ export default function ExtrasStep() {
             removeItem={removeItem}
           />
         ))}
+
+        <details className="extras-section">
+          <summary>Interests</summary>
+          <div className="mt-3">
+            <TagInput
+              label="Hobbies & Interests"
+              name="extras-interests"
+              value={portfolio?.interests ?? []}
+              onChange={(items) => updateSection('interests', items)}
+              placeholder="Type an interest and press Enter"
+            />
+          </div>
+        </details>
       </div>
     </section>
   );

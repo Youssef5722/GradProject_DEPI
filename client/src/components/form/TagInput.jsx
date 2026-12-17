@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 
 export default function TagInput({
@@ -13,16 +12,15 @@ export default function TagInput({
   const [inputValue, setInputValue] = useState('');
 
   function handleKeyDown(event) {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' || event.code === 'NumpadEnter') {
       event.preventDefault();
+      event.stopPropagation();
 
       const newTag = inputValue.trim();
 
       if (!newTag) return;
 
-      const alreadyExists = value.some(
-        (tag) => tag.toLowerCase() === newTag.toLowerCase()
-      );
+      const alreadyExists = value.some((tag) => tag.toLowerCase() === newTag.toLowerCase());
 
       if (alreadyExists) {
         setInputValue('');
@@ -63,10 +61,7 @@ export default function TagInput({
 
       <div className="d-flex flex-wrap gap-2 mt-2">
         {value.map((tag) => (
-          <span
-            key={tag}
-            className="badge bg-primary d-inline-flex align-items-center gap-2 p-2"
-          >
+          <span key={tag} className="badge bg-primary d-inline-flex align-items-center gap-2 p-2">
             {tag}
 
             <button

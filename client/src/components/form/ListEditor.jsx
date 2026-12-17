@@ -1,5 +1,4 @@
-
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 export default function ListEditor({
   title,
@@ -13,6 +12,7 @@ export default function ListEditor({
   emptyMessage = 'No items added yet.',
   initialValue = {},
 }) {
+  const formRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [formValue, setFormValue] = useState(initialValue);
@@ -35,8 +35,10 @@ export default function ListEditor({
     setFormValue(initialValue);
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  function saveItem() {
+    if (formRef.current && !formRef.current.reportValidity()) {
+      return;
+    }
 
     if (editingItem) {
       onUpdate?.(editingItem.id, formValue);
@@ -47,14 +49,14 @@ export default function ListEditor({
     closeModal();
   }
 
-  function handleDelete(item) {
-    const itemName = getItemTitle
-      ? getItemTitle(item)
-      : 'this item';
+  function handleSubmit(event) {
+    event.preventDefault();
+  }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${itemName}?`
-    );
+  function handleDelete(item) {
+    const itemName = getItemTitle ? getItemTitle(item) : 'this item';
+
+    const confirmed = window.confirm(`Are you sure you want to delete ${itemName}?`);
 
     if (confirmed) {
       onDelete?.(item.id);
@@ -67,11 +69,7 @@ export default function ListEditor({
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h3 className="h5 mb-0">{title}</h3>
 
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={openAddModal}
-          >
+          <button type="button" className="btn btn-primary" onClick={openAddModal}>
             Add
           </button>
         </div>
@@ -79,11 +77,7 @@ export default function ListEditor({
 
       {!title && (
         <div className="d-flex justify-content-end mb-3">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={openAddModal}
-          >
+          <button type="button" className="btn btn-primary" onClick={openAddModal}>
             Add
           </button>
         </div>
@@ -91,26 +85,17 @@ export default function ListEditor({
 
       {/* Empty State */}
       {items.length === 0 ? (
-        <div className="border rounded-3 p-4 text-center text-muted">
-          {emptyMessage}
-        </div>
+        <div className="border rounded-3 p-4 text-center text-muted">{emptyMessage}</div>
       ) : (
         <div className="d-flex flex-column gap-3">
           {items.map((item) => (
-            <div
-              key={item.id}
-              className="card"
-            >
+            <div key={item.id} className="card">
               <div className="card-body">
-                {renderItem
-                  ? renderItem(item)
-                  : (
-                    <h4 className="h6 mb-3">
-                      {getItemTitle
-                        ? getItemTitle(item)
-                        : 'Untitled item'}
-                    </h4>
-                  )}
+                {renderItem ? (
+                  renderItem(item)
+                ) : (
+                  <h4 className="h6 mb-3">{getItemTitle ? getItemTitle(item) : 'Untitled item'}</h4>
+                )}
 
                 <div className="d-flex gap-2 mt-3">
                   <button
@@ -143,16 +128,25 @@ export default function ListEditor({
           role="dialog"
           aria-modal="true"
           aria-labelledby="list-editor-modal-title"
-          style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 1060 }}
         >
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content">
-              <form onSubmit={handleSubmit}>
+              <form
+                ref={formRef}
+                onSubmit={handleSubmit}
+                onKeyDown={(event) => {
+                  if (
+                    (event.key === 'Enter' || event.code === 'NumpadEnter') &&
+                    event.target instanceof HTMLInputElement &&
+                    event.target.type !== 'submit'
+                  ) {
+                    event.preventDefault();
+                  }
+                }}
+              >
                 <div className="modal-header">
-                  <h2
-                    id="list-editor-modal-title"
-                    className="modal-title fs-5"
-                  >
+                  <h2 id="list-editor-modal-title" className="modal-title fs-5">
                     {editingItem ? 'Edit Item' : 'Add Item'}
                   </h2>
 
@@ -178,18 +172,11 @@ export default function ListEditor({
                 </div>
 
                 <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn btn-outline-secondary"
-                    onClick={closeModal}
-                  >
+                  <button type="button" className="btn btn-outline-secondary" onClick={closeModal}>
                     Cancel
                   </button>
 
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                  >
+                  <button type="button" className="btn btn-primary" onClick={saveItem}>
                     {editingItem ? 'Save Changes' : 'Add'}
                   </button>
                 </div>

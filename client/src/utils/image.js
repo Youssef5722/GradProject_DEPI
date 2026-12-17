@@ -1,11 +1,12 @@
-
 const MAX_FILE_SIZE = 300 * 1024;
+const MAX_DATA_URL_LENGTH = 450000;
+const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
 export function compressImage(file, maxWidth = 1200) {
   return new Promise((resolve, reject) => {
-    // 1. التأكد أن الملف صورة
-    if (!file || !file.type.startsWith('image/')) {
-      reject(new Error('Please select a valid image file.'));
+    // 1. Ensure file is PNG, JPEG, or WebP
+    if (!file || !ALLOWED_IMAGE_TYPES.has(file.type)) {
+      reject(new Error('Only PNG, JPEG, and WebP images are supported.'));
       return;
     }
 
@@ -63,10 +64,9 @@ export function compressImage(file, maxWidth = 1200) {
             // حساب الحجم الحقيقي التقريبي بالبايت
             const base64 = result.split(',')[1] || '';
             const padding = (base64.match(/=*$/) || [''])[0].length;
-            const sizeInBytes =
-              (base64.length * 3) / 4 - padding;
+            const sizeInBytes = (base64.length * 3) / 4 - padding;
 
-            if (sizeInBytes < MAX_FILE_SIZE) {
+            if (sizeInBytes < MAX_FILE_SIZE && result.length <= MAX_DATA_URL_LENGTH) {
               resolve(result);
               return;
             }
@@ -83,7 +83,7 @@ export function compressImage(file, maxWidth = 1200) {
             if (width < 100 || height < 100) {
               reject(
                 new Error(
-                  'Could not compress this image below 300KB.'
+                  'Image exceeds the 300 KB limit even after resizing. Choose a smaller image.'
                 )
               );
               return;

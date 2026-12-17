@@ -1,4 +1,3 @@
-
 /* =====================================
    PortfolioGenie - Global Styles
    ===================================== */
@@ -176,13 +175,6 @@ header .container {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-/* Sections */
-
-section {
-  padding-top: 40px;
-  padding-bottom: 40px;
-}
-
 /* Utility classes */
 
 .text-primary-custom {
@@ -220,7 +212,6 @@ section {
     padding: 9px 16px;
   }
 }
-
 
 /* Responsive Navbar */
 
@@ -331,18 +322,17 @@ section {
   margin-top: 5px;
 }
 
-.form-field input[aria-invalid="true"] {
+.form-field input[aria-invalid='true'] {
   border: 1px solid #dc2626;
   outline-color: #dc2626;
 }
-
 
 /* =====================================
    Project Image Upload - UI Improvements
 ===================================== */
 
 /* File input */
-input[type="file"] {
+input[type='file'] {
   display: block;
   width: 100%;
   padding: 12px;
@@ -356,12 +346,12 @@ input[type="file"] {
   transition: all 0.2s ease;
 }
 
-input[type="file"]:hover {
+input[type='file']:hover {
   border-color: #0d9488;
   background: #f0fdfa;
 }
 
-input[type="file"]::file-selector-button {
+input[type='file']::file-selector-button {
   padding: 9px 16px;
   margin-right: 12px;
   border: none;
@@ -372,12 +362,12 @@ input[type="file"]::file-selector-button {
   cursor: pointer;
 }
 
-input[type="file"]::file-selector-button:hover {
+input[type='file']::file-selector-button:hover {
   background: #0f766e;
 }
 
 /* Image URL input */
-input[type="url"] {
+input[type='url'] {
   width: calc(100% - 105px);
   min-height: 44px;
   padding: 10px 14px;
@@ -391,13 +381,13 @@ input[type="url"] {
   transition: all 0.2s ease;
 }
 
-input[type="url"]:focus {
+input[type='url']:focus {
   border-color: #0d9488;
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
 }
 
 /* Use URL button */
-input[type="url"] + button {
+input[type='url'] + button {
   min-height: 44px;
   padding: 9px 16px;
   margin-left: 6px;
@@ -411,12 +401,12 @@ input[type="url"] + button {
   transition: background 0.2s ease;
 }
 
-input[type="url"] + button:hover {
+input[type='url'] + button:hover {
   background: #0f766e;
 }
 
 /* Featured Project checkbox */
-input[type="checkbox"] {
+input[type='checkbox'] {
   width: 17px;
   height: 17px;
   accent-color: #0d9488;
@@ -426,12 +416,12 @@ input[type="checkbox"] {
 
 /* Responsive */
 @media (max-width: 576px) {
-  input[type="url"] {
+  input[type='url'] {
     width: 100%;
     margin-bottom: 8px;
   }
 
-  input[type="url"] + button {
+  input[type='url'] + button {
     margin-left: 0;
   }
 }
@@ -490,7 +480,7 @@ input[type="checkbox"] {
 }
 
 /* Inputs */
-.builder-step .form-section input:not([type="file"]):not([type="checkbox"]),
+.builder-step .form-section input:not([type='file']):not([type='checkbox']),
 .builder-step .form-section select,
 .builder-step .form-section textarea {
   display: block;
@@ -535,7 +525,7 @@ input[type="checkbox"] {
 }
 
 /* Profile image upload */
-.builder-step .form-section input[type="file"] {
+.builder-step .form-section input[type='file'] {
   width: 100%;
   padding: 12px;
   border: 1px dashed #94a3b8;
@@ -544,7 +534,7 @@ input[type="checkbox"] {
   cursor: pointer;
 }
 
-.builder-step .form-section input[type="file"]::file-selector-button {
+.builder-step .form-section input[type='file']::file-selector-button {
   padding: 9px 15px;
   margin-right: 10px;
   border: 0;

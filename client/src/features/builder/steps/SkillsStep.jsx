@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { usePortfolio } from '../../../store/usePortfolio';
 import TagInput from '../../../components/form/TagInput';
@@ -14,9 +13,7 @@ export default function SkillsStep() {
 
     if (!name) return;
 
-    const exists = skills.some(
-      (group) => group.category.toLowerCase() === name.toLowerCase()
-    );
+    const exists = skills.some((group) => group.category.toLowerCase() === name.toLowerCase());
 
     if (exists) return;
 
@@ -30,9 +27,7 @@ export default function SkillsStep() {
 
   function updateSkills(group, names) {
     const items = names.map((name) => {
-      const existing = group.items?.find(
-        (item) => item.name === name
-      );
+      const existing = group.items?.find((item) => item.name === name);
 
       return existing ?? { name };
     });
@@ -43,9 +38,7 @@ export default function SkillsStep() {
   return (
     <section>
       <h2 className="h4 mb-2">Your Skills</h2>
-      <p className="text-muted">
-        Add your skills and organize them into categories.
-      </p>
+      <p className="text-muted">Add your skills and organize them into categories.</p>
 
       <div className="d-flex gap-2 mb-4">
         <input
@@ -66,9 +59,7 @@ export default function SkillsStep() {
       </div>
 
       {skills.length === 0 && (
-        <p className="text-muted border rounded p-3">
-          No skill categories added yet.
-        </p>
+        <p className="text-muted border rounded p-3">No skill categories added yet.</p>
       )}
 
       {skills.map((group) => (

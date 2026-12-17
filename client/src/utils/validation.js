@@ -1,4 +1,3 @@
-
 export function validateRequired(value) {
   return value?.trim() ? '' : 'This field is required.';
 }
@@ -8,9 +7,7 @@ export function validateEmail(value) {
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  return emailRegex.test(value)
-    ? ''
-    : 'Please enter a valid email address.';
+  return emailRegex.test(value) ? '' : 'Please enter a valid email address.';
 }
 
 export function validateUrl(value) {

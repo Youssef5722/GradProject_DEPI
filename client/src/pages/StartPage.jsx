@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { usePortfolio } from '../store/usePortfolio.js';
@@ -24,10 +23,7 @@ export default function StartPage() {
         <section className="border rounded p-4 mb-4">
           <h2>Continue where you left off</h2>
 
-          <p>
-            You have a saved portfolio. Would you like to continue
-            editing it or start over?
-          </p>
+          <p>You have a saved portfolio. Would you like to continue editing it or start over?</p>
 
           <div className="d-flex flex-wrap gap-3">
             <Link to="/builder/basics" className="btn btn-primary">
@@ -50,16 +46,11 @@ export default function StartPage() {
           <h3>Start a new portfolio?</h3>
 
           <p>
-            This will permanently clear your saved portfolio.
-            Are you sure you want to continue?
+            This will permanently clear your saved portfolio. Are you sure you want to continue?
           </p>
 
           <div className="d-flex gap-3">
-            <button
-              type="button"
-              className="btn btn-danger"
-              onClick={handleStartOver}
-            >
+            <button type="button" className="btn btn-danger" onClick={handleStartOver}>
               Yes, start over
             </button>
 

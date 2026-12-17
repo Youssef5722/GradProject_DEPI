@@ -1,4 +1,3 @@
-
 export default function TextInput({
   label,
   value = '',
@@ -33,11 +32,7 @@ export default function TextInput({
       />
 
       {error && (
-        <small
-          id={name ? `${name}-error` : undefined}
-          className="form-error"
-          role="alert"
-        >
+        <small id={name ? `${name}-error` : undefined} className="form-error" role="alert">
           {error}
         </small>
       )}

@@ -1,4 +1,3 @@
-
 import { usePortfolio } from '../../../store/usePortfolio';
 import ListEditor from '../../../components/form/ListEditor';
 import TextInput from '../../../components/form/TextInput';
@@ -9,7 +8,7 @@ const EMPTY_EDUCATION = {
   degree: '',
   fieldOfStudy: '',
   startDate: '',
-  endDate: '',
+  endDate: null,
   isCurrent: false,
 };
 
@@ -46,12 +45,14 @@ function EducationForm({ value, onChange }) {
 
       <DateRange
         startDate={value.startDate || ''}
-        endDate={value.endDate || ''}
-        isCurrent={value.isCurrent || false}
+        endDate={value.endDate ?? ''}
+        isCurrent={Boolean(value.isCurrent)}
         onChange={(dates) =>
           onChange({
             ...value,
-            ...dates,
+            startDate: dates.startDate,
+            endDate: dates.isCurrent ? null : dates.endDate || null,
+            isCurrent: dates.isCurrent,
           })
         }
       />
@@ -60,12 +61,7 @@ function EducationForm({ value, onChange }) {
 }
 
 export default function EducationStep() {
-  const {
-    portfolio,
-    addItem,
-    updateItem,
-    removeItem,
-  } = usePortfolio();
+  const { portfolio, addItem, updateItem, removeItem } = usePortfolio();
 
   const education = portfolio?.education || [];
 
@@ -93,16 +89,9 @@ export default function EducationStep() {
         onAdd={handleAdd}
         onUpdate={handleUpdate}
         onDelete={handleDelete}
-        getItemTitle={(item) =>
-          item.institution || 'New Education'
-        }
+        getItemTitle={(item) => item.institution || 'New Education'}
         emptyMessage="No education added yet."
-        renderForm={({ value, onChange }) => (
-          <EducationForm
-            value={value}
-            onChange={onChange}
-          />
-        )}
+        renderForm={({ value, onChange }) => <EducationForm value={value} onChange={onChange} />}
         renderItem={(item) => (
           <div>
             <strong>{item.degree}</strong>

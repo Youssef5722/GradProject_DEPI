@@ -1,22 +1,12 @@
-
 import { useState } from 'react';
 import { usePortfolio } from '../../../store/usePortfolio';
 import TextInput from '../../../components/form/TextInput';
 import ImageUpload from '../../../components/form/ImageUpload';
 
-import {
-  validateRequired,
-  validateEmail,
-  validateUrl,
-} from '../../../utils/validation';
+import { validateRequired, validateEmail, validateUrl } from '../../../utils/validation';
 
 export default function BasicsStep() {
-  const {
-    portfolio,
-    updateSection,
-    addItem,
-    updateItem,
-  } = usePortfolio();
+  const { portfolio, updateSection, addItem, updateItem, removeItem } = usePortfolio();
 
   const profile = portfolio?.profile || {};
   const location = profile.location || {};
@@ -48,7 +38,7 @@ export default function BasicsStep() {
     if (field === 'fullName' || field === 'headline') {
       error = validateRequired(value);
     } else if (field === 'email') {
-      error = validateEmail(value);
+      error = validateRequired(value) || validateEmail(value);
     } else if (field === 'website') {
       error = validateUrl(value);
     }
@@ -82,9 +72,7 @@ export default function BasicsStep() {
           label="Profile Photo"
           value={profile.photoUrl || ''}
           maxWidth={600}
-          onChange={(value) =>
-            updateProfile('photoUrl', value)
-          }
+          onChange={(value) => updateProfile('photoUrl', value)}
         />
 
         <TextInput
@@ -92,12 +80,8 @@ export default function BasicsStep() {
           label="Full Name"
           value={profile.fullName || ''}
           placeholder="Enter your full name"
-          onChange={(value) =>
-            updateProfile('fullName', value)
-          }
-          onBlur={(event) =>
-            validateField('fullName', event.target.value)
-          }
+          onChange={(value) => updateProfile('fullName', value)}
+          onBlur={(event) => validateField('fullName', event.target.value)}
           error={errors.fullName}
           required
         />
@@ -107,12 +91,8 @@ export default function BasicsStep() {
           label="Headline"
           value={profile.headline || ''}
           placeholder="e.g. Junior Frontend Developer"
-          onChange={(value) =>
-            updateProfile('headline', value)
-          }
-          onBlur={(event) =>
-            validateField('headline', event.target.value)
-          }
+          onChange={(value) => updateProfile('headline', value)}
+          onBlur={(event) => validateField('headline', event.target.value)}
           error={errors.headline}
           required
         />
@@ -123,13 +103,10 @@ export default function BasicsStep() {
           type="email"
           value={profile.email || ''}
           placeholder="example@email.com"
-          onChange={(value) =>
-            updateProfile('email', value)
-          }
-          onBlur={(event) =>
-            validateField('email', event.target.value)
-          }
+          onChange={(value) => updateProfile('email', value)}
+          onBlur={(event) => validateField('email', event.target.value)}
           error={errors.email}
+          required
         />
 
         <TextInput
@@ -137,9 +114,7 @@ export default function BasicsStep() {
           label="Phone"
           value={profile.phone || ''}
           placeholder="Enter your phone number"
-          onChange={(value) =>
-            updateProfile('phone', value)
-          }
+          onChange={(value) => updateProfile('phone', value)}
         />
       </div>
 
@@ -151,9 +126,7 @@ export default function BasicsStep() {
           label="City"
           value={location.city || ''}
           placeholder="Enter your city"
-          onChange={(value) =>
-            updateLocation('city', value)
-          }
+          onChange={(value) => updateLocation('city', value)}
         />
 
         <TextInput
@@ -161,9 +134,7 @@ export default function BasicsStep() {
           label="Country"
           value={location.country || ''}
           placeholder="Enter your country"
-          onChange={(value) =>
-            updateLocation('country', value)
-          }
+          onChange={(value) => updateLocation('country', value)}
         />
       </div>
 
@@ -175,12 +146,8 @@ export default function BasicsStep() {
           label="Personal Website"
           value={profile.website || ''}
           placeholder="https://example.com"
-          onChange={(value) =>
-            updateProfile('website', value)
-          }
-          onBlur={(event) =>
-            validateField('website', event.target.value)
-          }
+          onChange={(value) => updateProfile('website', value)}
+          onBlur={(event) => validateField('website', event.target.value)}
           error={errors.website}
         />
       </div>
@@ -189,21 +156,23 @@ export default function BasicsStep() {
         <h3>Social Links</h3>
 
         {socialPlatforms.map((platform) => {
-          const link = links.find(
-            (item) => item.platform === platform
-          );
+          const link = links.find((item) => item.platform === platform);
 
           return (
             <div className="social-link-field" key={platform}>
               <TextInput
                 name={`social-${platform}`}
-                label={
-                  platform.charAt(0).toUpperCase() +
-                  platform.slice(1)
-                }
+                label={platform.charAt(0).toUpperCase() + platform.slice(1)}
                 value={link?.url || ''}
                 placeholder={`https://${platform}.com/username`}
                 onChange={(value) => {
+                  if (!value.trim()) {
+                    if (link) {
+                      removeItem('links', link.id);
+                    }
+                    return;
+                  }
+
                   if (link) {
                     updateItem('links', link.id, {
                       url: value,
@@ -215,12 +184,7 @@ export default function BasicsStep() {
                     });
                   }
                 }}
-                onBlur={(event) =>
-                  validateSocialLink(
-                    platform,
-                    event.target.value
-                  )
-                }
+                onBlur={(event) => validateSocialLink(platform, event.target.value)}
                 error={errors[`link-${platform}`]}
               />
             </div>
@@ -236,9 +200,7 @@ export default function BasicsStep() {
           label="Availability"
           value={profile.availability || ''}
           placeholder="e.g. Available for work"
-          onChange={(value) =>
-            updateProfile('availability', value)
-          }
+          onChange={(value) => updateProfile('availability', value)}
         />
       </div>
     </section>
