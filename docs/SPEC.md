@@ -28,7 +28,7 @@ PortfolioGenie is a web application that helps beginner and junior developers cr
 - Client-side image upload and resizing for `profile.photoUrl` and `projects[].imageUrl` stored as base64 data URLs (`maxLength: 450000`, ~300 KB), plus `https://` URL support.
 - Stateless Express backend that keeps `GEMINI_API_KEY` secret and proxies Gemini requests for PDF CV extraction, About Me generation, and project description optimization.
 - PDF CV upload, server-side Gemini extraction into schema-validated JSON, mandatory per-item checkbox review screen with overwrite/duplicate handling, and in-memory PDF discard without storage.
-- 5–8 hand-designed, responsive, accessible templates with default themes where users can customize only `settings.theme.primaryColor` and `settings.theme.mode` (`"light"`/`"dark"`), with fixed fonts per template.
+- 3 hand-designed, responsive, accessible templates with default themes where users can customize only `settings.theme.primaryColor` and `settings.theme.mode` (`"light"`/`"dark"`), with fixed fonts per template.
 - AI-assisted text generation for `about.text` (4 tones) and per-project optimization for `projects[].description` (`"manual"` / `"ai-optimized"` / `"ai-edited"`).
 - Live preview route via React Router with real-time updates and desktop, tablet, and mobile viewport modes.
 - Strict JSON Schema validation and automatic `settings.seo` generation at download time before exporting a self-contained single-file `.html` portfolio.
@@ -74,7 +74,7 @@ PortfolioGenie is a web application that helps beginner and junior developers cr
 2. If **Import PDF CV** is selected, user uploads a PDF, waits for extraction, reviews and confirms imported fields on the mandatory review screen, and lands in the builder with merged data.
 3. User navigates through the multi-step form (`/builder/:step`), filling `profile`, `about`, `skills`, `experience`, `education`, `projects`, optional sections, and `settings` while drafts autosave automatically.
 4. User optionally triggers **Generate About Me** (choosing `about.tone`) and **Optimize Description** on individual projects, comparing and accepting or editing the AI output.
-5. User opens the **Templates** step, selects one of the 5–8 templates (`settings.templateId`), and adjusts supported `settings.theme` options.
+5. User opens the **Templates** step, selects one of the 3 templates (`settings.templateId`), and adjusts supported `settings.theme` options.
 6. User navigates via React Router to `/preview`, switches between desktop, tablet, and mobile viewports, and returns to any builder step if edits are needed.
 7. User clicks **Download HTML**; the system runs strict `portfolio.schema.json` validation, flags any missing required-for-publish fields, or downloads `<slug>-portfolio.html`.
 
@@ -156,13 +156,13 @@ PortfolioGenie is a web application that helps beginner and junior developers cr
 
 ### 4.3 Templates (`FR-TPL`)
 
-- **Goal:** Provide 5–8 cohesive, designer-crafted portfolio templates that render any valid portfolio cleanly without losing user data when switching.
+- **Goal:** Provide 3 cohesive, designer-crafted portfolio templates that render any valid portfolio cleanly without losing user data when switching.
 - **Priority:** Must
 - **Data fields touched:** `settings.templateId`, `settings.theme` (`primaryColor`, `secondaryColor`, `fontHeading`, `fontBody`, `mode`), `settings.sections[]`, plus all content sections rendered.
 
 #### Functional Requirements
 
-- **FR-TPL-01:** The system shall provide between 5 and 8 distinct hand-designed portfolio templates selectable by unique slug in `settings.templateId` (e.g., `"modern-minimal"`), each shipping a default `settings.theme`.
+- **FR-TPL-01:** The system shall provide 3 distinct hand-designed portfolio templates selectable by unique slug in `settings.templateId` (e.g., `"modern-minimal"`), each shipping a default `settings.theme`.
 - **FR-TPL-02:** The system shall display each template card with its name, visual thumbnail/preview, and active selection state.
 - **FR-TPL-03:** When the user changes `settings.templateId`, the system shall switch the rendered template immediately (applying the new template's default fonts and secondary color) while preserving 100% of entered portfolio content across all other sections.
 - **FR-TPL-04:** Every template shall omit any optional section whose data is empty (`[]` or missing text/items) from the rendered DOM without leaving blank headers or broken spacing, using the auto-generated `settings.sections[]` defaults.
@@ -357,7 +357,7 @@ PortfolioGenie is a web application that helps beginner and junior developers cr
 | FR-CV-06       | CV Upload       | Should   | FE         | Update `meta.dataSource` to `"cv"` or `"mixed"` on confirm                        |
 | FR-CV-07       | CV Upload       | Should   | BE         | Process PDF in memory only; never persist uploaded file                           |
 | FR-CV-08       | CV Upload       | Should   | FE         | Simplified fallback disabling CV upload if time runs out                          |
-| FR-TPL-01      | Templates       | Must     | UX/FE      | Provide 5–8 slug-based templates, each with a default `settings.theme`            |
+| FR-TPL-01      | Templates       | Must     | UX/FE      | Provide 3 slug-based templates, each with a default `settings.theme`              |
 | FR-TPL-02      | Templates       | Must     | UX/FE      | Template selection cards with thumbnails and active state                         |
 | FR-TPL-03      | Templates       | Must     | FE         | Switching `settings.templateId` preserves all content data                        |
 | FR-TPL-04      | Templates       | Must     | UX/FE      | Hide empty optional sections cleanly without blank headings                       |
@@ -427,6 +427,6 @@ PortfolioGenie is a web application that helps beginner and junior developers cr
 ### Whole MVP Definition of Done
 
 - All `Must` requirements across `FR-FORM`, `FR-TPL`, `FR-PREV`, `FR-EXP`, and `FR-NFR` are complete and verified end-to-end; any `Should` AI/CV feature that hits quota or schedule risk cleanly executes its documented simplified fallback.
-- At least 5 complete, responsive, accessible templates render `shared/mock-portfolio.json` cleanly in both light and dark modes with empty optional sections hidden.
+- All 3 complete, responsive, accessible templates render `shared/mock-portfolio.json` cleanly in both light and dark modes with empty optional sections hidden.
 - A fresh evaluator can clone, install, start the app, complete a portfolio (manually and/or via PDF CV import), preview across desktop/tablet/mobile, and open the downloaded `.html` file offline with all text and images intact.
 - Zero API keys or `.env` files exist in git history, and all cross-cutting security checks (XSS escaping, URL validation, backend rate limiting) pass.
