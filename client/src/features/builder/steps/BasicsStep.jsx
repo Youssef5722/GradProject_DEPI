@@ -16,6 +16,7 @@ export default function BasicsStep() {
     updateSection,
     addItem,
     updateItem,
+    removeItem,
   } = usePortfolio();
 
   const profile = portfolio?.profile || {};
@@ -205,6 +206,13 @@ export default function BasicsStep() {
                 value={link?.url || ''}
                 placeholder={`https://${platform}.com/username`}
                 onChange={(value) => {
+                  if (!value.trim()) {
+                    if (link) {
+                      removeItem('links', link.id);
+                    }
+                    return;
+                  }
+
                   if (link) {
                     updateItem('links', link.id, {
                       url: value,
