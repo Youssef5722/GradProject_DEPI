@@ -107,7 +107,7 @@ function ImageUpload({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept="image/png,image/jpeg,image/webp"
           hidden
           onChange={handleFileChange}
         />
