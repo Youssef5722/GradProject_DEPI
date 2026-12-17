@@ -238,7 +238,7 @@ function ExtraSection({ section, portfolio, addItem, updateItem, removeItem }) {
         onDelete={(id) => removeItem(section.key, id)}
         getItemTitle={section.getTitle}
         emptyMessage={section.emptyMessage}
-        renderForm={(value, onChange) => (
+        renderForm={({ value, onChange }) => (
           <Form value={value} onChange={onChange} />
         )}
         renderItem={section.renderItem}

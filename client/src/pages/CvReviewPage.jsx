@@ -117,13 +117,17 @@ export default function CvReviewPage() {
     );
   }
 
-  const isSelected = (key) => selectedItems[key] !== false;
+  const isSelected = (key, defaultSelected = true) =>
+    selectedItems[key] ?? defaultSelected;
 
-  const toggleItem = (key) => {
-    setSelectedItems((current) => ({
-      ...current,
-      [key]: current[key] === false,
-    }));
+  const toggleItem = (key, defaultSelected = true) => {
+    setSelectedItems((current) => {
+      const currentValue = current[key] ?? defaultSelected;
+      return {
+        ...current,
+        [key]: !currentValue,
+      };
+    });
   };
 
   const handleApply = () => {
@@ -250,7 +254,7 @@ export default function CvReviewPage() {
         entries.forEach((entry, index) => {
           const key = `${section}-${index}`;
 
-          if (!isSelected(key) || entry.isDuplicate) return;
+          if (!isSelected(key, !entry.isDuplicate)) return;
 
           addItem(section, entry.item);
         });
@@ -452,6 +456,9 @@ export default function CvReviewPage() {
                   ? entry.duplicates.length > 0
                   : entry.isDuplicate;
 
+              const defaultSelected =
+                section === 'skills' ? true : !entry.isDuplicate;
+
               return (
                 <div
                   className="border rounded p-3 mb-3"
@@ -461,8 +468,8 @@ export default function CvReviewPage() {
                     <input
                       className="form-check-input"
                       type="checkbox"
-                      checked={isSelected(key)}
-                      onChange={() => toggleItem(key)}
+                      checked={isSelected(key, defaultSelected)}
+                      onChange={() => toggleItem(key, defaultSelected)}
                     />
 
                     <label className="form-check-label fw-semibold">
@@ -488,7 +495,7 @@ export default function CvReviewPage() {
                         ` ${entry.duplicates.length} skill(s) will not be added again.`}
 
                       {section !== 'skills' &&
-                        ' This item will be skipped to avoid duplication.'}
+                        ' Unchecked by default to avoid duplication — select it if you still want to add it.'}
                     </div>
                   )}
                 </div>

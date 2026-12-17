@@ -97,7 +97,7 @@ export default function EducationStep() {
           item.institution || 'New Education'
         }
         emptyMessage="No education added yet."
-        renderForm={(value, onChange) => (
+        renderForm={({ value, onChange }) => (
           <EducationForm
             value={value}
             onChange={onChange}

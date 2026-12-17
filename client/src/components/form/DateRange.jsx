@@ -34,7 +34,7 @@ export default function DateRange({
 
           <input
             id="startDate"
-            type="date"
+            type="month"
             className="form-control"
             value={startDate}
             onChange={(event) =>
@@ -51,7 +51,7 @@ export default function DateRange({
 
           <input
             id="endDate"
-            type="date"
+            type="month"
             className="form-control"
             value={endDate}
             onChange={(event) =>

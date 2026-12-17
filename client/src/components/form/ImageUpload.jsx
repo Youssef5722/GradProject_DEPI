@@ -40,7 +40,7 @@ function ImageUpload({
 
   // استخدام رابط صورة
   const handleUrlSubmit = (event) => {
-    event.preventDefault();
+    event?.preventDefault();
     setError('');
 
     const trimmedUrl = imageUrl.trim();
@@ -62,6 +62,13 @@ function ImageUpload({
       setImageUrl('');
     } catch {
       setError('Please enter a valid image URL.');
+    }
+  };
+
+  const handleUrlKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      handleUrlSubmit(event);
     }
   };
 
@@ -106,19 +113,24 @@ function ImageUpload({
         />
       </div>
 
-      <form className="image-url-form" onSubmit={handleUrlSubmit}>
+      <div className="image-url-form">
         <input
           type="url"
           value={imageUrl}
           onChange={(event) => setImageUrl(event.target.value)}
+          onKeyDown={handleUrlKeyDown}
           placeholder="Paste image URL (HTTPS)"
           disabled={loading}
         />
 
-        <button type="submit" disabled={loading}>
+        <button
+          type="button"
+          onClick={handleUrlSubmit}
+          disabled={loading}
+        >
           Use URL
         </button>
-      </form>
+      </div>
 
       {loading && (
         <p className="image-upload-loading">
