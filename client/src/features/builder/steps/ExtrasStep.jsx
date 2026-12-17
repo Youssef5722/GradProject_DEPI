@@ -4,6 +4,17 @@ import ListEditor from '../../../components/form/ListEditor';
 import TextInput from '../../../components/form/TextInput';
 import TextArea from '../../../components/form/TextArea';
 import DateRange from '../../../components/form/DateRange';
+import TagInput from '../../../components/form/TagInput';
+
+const LINK_PLATFORMS = [
+  'github',
+  'linkedin',
+  'twitter',
+  'behance',
+  'dribbble',
+  'website',
+  'other',
+];
 
 function Field({ label, value, onChange, placeholder }) {
   return (
@@ -148,6 +159,53 @@ function VolunteeringForm({ value, onChange }) {
   );
 }
 
+function LinkForm({ value, onChange }) {
+  const update = (field, fieldValue) => {
+    onChange({ ...value, [field]: fieldValue });
+  };
+
+  return (
+    <>
+      <div className="mb-3">
+        <label htmlFor="extra-link-platform" className="form-label">
+          Platform
+        </label>
+        <select
+          id="extra-link-platform"
+          className="form-select"
+          value={value.platform || 'github'}
+          onChange={(event) => update('platform', event.target.value)}
+        >
+          {LINK_PLATFORMS.map((platform) => (
+            <option key={platform} value={platform}>
+              {platform.charAt(0).toUpperCase() + platform.slice(1)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <TextInput
+        name="extra-link-label"
+        label={value.platform === 'other' ? 'Label *' : 'Label (optional)'}
+        value={value.label || ''}
+        onChange={(v) => update('label', v)}
+        placeholder="e.g. Portfolio Blog"
+        required={value.platform === 'other'}
+      />
+
+      <TextInput
+        name="extra-link-url"
+        label="URL"
+        type="url"
+        value={value.url || ''}
+        onChange={(v) => update('url', v)}
+        placeholder="https://example.com"
+        required
+      />
+    </>
+  );
+}
+
 const EXTRA_SECTIONS = [
   {
     key: 'certificates',
@@ -226,6 +284,24 @@ const EXTRA_SECTIONS = [
     ),
     Form: VolunteeringForm,
   },
+  {
+    key: 'links',
+    title: 'Links',
+    emptyMessage: 'No links added yet.',
+    initialValue: {
+      platform: 'github',
+      label: '',
+      url: '',
+    },
+    getTitle: (item) => item.label || item.platform || 'New Link',
+    renderItem: (item) => (
+      <>
+        <strong>{item.label || item.platform}</strong>
+        <p>{item.url}</p>
+      </>
+    ),
+    Form: LinkForm,
+  },
 ];
 
 function ExtraSection({ section, portfolio, addItem, updateItem, removeItem }) {
@@ -257,6 +333,7 @@ function ExtraSection({ section, portfolio, addItem, updateItem, removeItem }) {
 export default function ExtrasStep() {
   const {
     portfolio,
+    updateSection,
     addItem,
     updateItem,
     removeItem,
@@ -278,6 +355,19 @@ export default function ExtrasStep() {
             removeItem={removeItem}
           />
         ))}
+
+        <details className="extras-section">
+          <summary>Interests</summary>
+          <div className="mt-3">
+            <TagInput
+              label="Hobbies & Interests"
+              name="extras-interests"
+              value={portfolio?.interests ?? []}
+              onChange={(items) => updateSection('interests', items)}
+              placeholder="Type an interest and press Enter"
+            />
+          </div>
+        </details>
       </div>
     </section>
   );

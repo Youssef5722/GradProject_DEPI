@@ -52,9 +52,14 @@ const REVIEW_SECTIONS = [
     title: 'Extras',
     slug: 'extras',
     getData: (portfolio) =>
-      ['certificates', 'languages', 'awards', 'volunteering'].some(
-        (key) => (portfolio?.[key] || []).length > 0
-      ),
+      [
+        'certificates',
+        'languages',
+        'awards',
+        'volunteering',
+        'interests',
+        'links',
+      ].some((key) => (portfolio?.[key] || []).length > 0),
   },
 ];
 

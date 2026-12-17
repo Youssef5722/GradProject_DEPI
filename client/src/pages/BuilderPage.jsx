@@ -90,6 +90,7 @@ function stepHasData(portfolio, slug) {
         'awards',
         'volunteering',
         'interests',
+        'links',
       ].some((section) => hasValue(portfolio[section]));
 
     default:
