@@ -1,6 +1,9 @@
+import { useEffect } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 
+import LivePreview from '../preview/LivePreview';
 import { usePortfolio } from '../store/usePortfolio';
+import { LAST_BUILDER_STEP_KEY } from './PreviewPage';
 
 import BasicsStep from '../features/builder/steps/BasicsStep';
 import AboutStep from '../features/builder/steps/AboutStep';
@@ -111,6 +114,15 @@ export default function BuilderPage() {
   const { portfolio } = usePortfolio();
 
   const currentIndex = steps.findIndex((item) => item.slug === step);
+  const activeSlug = currentIndex === -1 ? 'basics' : steps[currentIndex].slug;
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(LAST_BUILDER_STEP_KEY, activeSlug);
+    } catch {
+      // Ignore sessionStorage failures in restricted environments.
+    }
+  }, [activeSlug]);
 
   if (currentIndex === -1) {
     return <Navigate to="/builder/basics" replace />;
@@ -128,7 +140,7 @@ export default function BuilderPage() {
 
   function goNext() {
     if (isLastStep) {
-      navigate('/preview');
+      navigate('/preview', { state: { fromStep: currentStep.slug } });
     } else {
       navigate(`/builder/${steps[currentIndex + 1].slug}`);
     }
@@ -208,19 +220,27 @@ export default function BuilderPage() {
           </div>
         </section>
 
-        {/* Desktop Preview placeholder */}
+        {/* Desktop Live Preview */}
         <section className="col-lg-7 d-none d-lg-block">
           <div
             id="preview-slot"
-            className="border rounded-3 bg-light h-100"
-            style={{ minHeight: '600px' }}
-          />
+            className="border rounded-3 bg-light"
+            style={{
+              minHeight: '600px',
+              height: 'calc(100vh - 120px)',
+              position: 'sticky',
+              top: '16px',
+            }}
+          >
+            <LivePreview />
+          </div>
         </section>
       </div>
 
       {/* Mobile Preview button */}
       <Link
         to="/preview"
+        state={{ fromStep: currentStep.slug }}
         className="btn btn-primary rounded-pill shadow position-fixed bottom-0 end-0 m-3 d-lg-none"
         style={{ zIndex: 1030 }}
       >
