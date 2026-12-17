@@ -141,12 +141,18 @@ export default function ProjectsStep() {
                 className="form-control"
                 rows="4"
                 value={value.description ?? ''}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const nextSource =
+                    value.descriptionSource === 'ai-optimized' ||
+                    value.descriptionSource === 'ai-edited'
+                      ? 'ai-edited'
+                      : 'manual';
                   onChange({
                     ...value,
                     description: e.target.value,
-                  })
-                }
+                    descriptionSource: nextSource,
+                  });
+                }}
                 placeholder="Describe your project"
                 required
               />
@@ -173,7 +179,7 @@ export default function ProjectsStep() {
                   onChange({
                     ...value,
                     description,
-                    descriptionSource: 'ai-edited',
+                    descriptionSource: 'ai-optimized',
                   })
                 }
               />

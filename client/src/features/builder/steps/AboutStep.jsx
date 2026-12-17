@@ -46,9 +46,16 @@ export default function AboutStep() {
         label="Tell us about yourself"
         name="about"
         value={about.text ?? ''}
-        onChange={(event) =>
-          updateAbout('text', event.target.value)
-        }
+        onChange={(event) => {
+          const nextSource =
+            about.source === 'ai' || about.source === 'ai-edited'
+              ? 'ai-edited'
+              : 'manual';
+          updateSection('about', {
+            text: event.target.value,
+            source: nextSource,
+          });
+        }}
         placeholder="Write a short introduction about yourself, your experience, and your goals..."
         rows={7}
       />
@@ -56,7 +63,12 @@ export default function AboutStep() {
       <AiAssist
         value={about.text ?? ''}
         onGenerate={handleGenerateAbout}
-        onAccept={(text) => updateAbout('text', text)}
+        onAccept={(text) =>
+          updateSection('about', {
+            text,
+            source: 'ai',
+          })
+        }
       />
 
       <div className="mb-3 mt-4">
