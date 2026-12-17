@@ -77,16 +77,48 @@ function normalize(value) {
     .replace(/\s+/g, ' ');
 }
 
+function createId() {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID();
+  }
+  return `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function createSlug(fullName) {
+  if (typeof fullName !== 'string') return 'developer-portfolio';
+  const normalized = fullName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return normalized || 'developer-portfolio';
+}
+
+function hasExistingPortfolioData(portfolio) {
+  const profile = portfolio?.profile ?? {};
+  const hasProfile =
+    Boolean(profile.fullName?.trim()) ||
+    Boolean(profile.headline?.trim()) ||
+    Boolean(profile.email?.trim()) ||
+    Boolean(profile.phone?.trim()) ||
+    Boolean(profile.website?.trim()) ||
+    Boolean(profile.photoUrl?.trim()) ||
+    Boolean(profile.availability?.trim()) ||
+    Boolean(profile.location?.city?.trim()) ||
+    Boolean(profile.location?.country?.trim());
+
+  const hasAbout = Boolean(portfolio?.about?.text?.trim());
+  const hasListData = LIST_SECTIONS.some(
+    (section) => (portfolio?.[section] ?? []).length > 0
+  );
+
+  return hasProfile || hasAbout || hasListData;
+}
+
 export default function CvReviewPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const {
-    portfolio,
-    updateSection,
-    addItem,
-    updateItem,
-  } = usePortfolio();
+  const { portfolio, replacePortfolio } = usePortfolio();
 
   const cvData = location.state?.cvData ?? null;
 
@@ -134,9 +166,20 @@ export default function CvReviewPage() {
     try {
       setError('');
 
-      // 1. Merge profile fields without overwriting existing values by default.
-      const profilePatch = {};
+      let appliedAny = false;
+      const hadExistingData = hasExistingPortfolioData(portfolio);
 
+      const nextProfile = {
+        ...portfolio.profile,
+        location: { ...(portfolio.profile?.location ?? {}) },
+      };
+      let nextAbout = { ...portfolio.about };
+      let nextSkills = (portfolio.skills ?? []).map((group) => ({
+        ...group,
+        items: [...(group.items ?? [])],
+      }));
+
+      // 1. Merge profile fields without overwriting existing values by default.
       for (const change of preview.profileChanges) {
         const choice =
           profileChoices[change.field] ??
@@ -144,20 +187,13 @@ export default function CvReviewPage() {
 
         if (choice !== 'new') continue;
 
+        appliedAny = true;
         if (change.field.startsWith('location.')) {
           const locationField = change.field.split('.')[1];
-
-          profilePatch.location = {
-            ...(profilePatch.location ?? {}),
-            [locationField]: change.newValue,
-          };
+          nextProfile.location[locationField] = change.newValue;
         } else {
-          profilePatch[change.field] = change.newValue;
+          nextProfile[change.field] = change.newValue;
         }
-      }
-
-      if (Object.keys(profilePatch).length > 0) {
-        updateSection('profile', profilePatch);
       }
 
       // 2. Merge About Me.
@@ -167,16 +203,17 @@ export default function CvReviewPage() {
           (preview.aboutChange.hasConflict ? 'old' : 'new');
 
         if (selectedAboutChoice === 'new') {
-          updateSection('about', {
+          appliedAny = true;
+          nextAbout = {
+            ...nextAbout,
             text: preview.aboutChange.newValue,
             source: 'manual',
-          });
+          };
         }
       }
 
       // 3. Collect skill changes and update each group only once.
       const pendingSkillGroups = new Map();
-
       const skillEntries = preview.sections.skills ?? [];
 
       skillEntries.forEach((entry, index) => {
@@ -186,7 +223,7 @@ export default function CvReviewPage() {
 
         const incomingGroup = entry.item;
 
-        const existingGroup = (portfolio.skills ?? []).find(
+        const existingGroup = nextSkills.find(
           (group) => group.id === entry.existingGroupId
         );
 
@@ -207,6 +244,10 @@ export default function CvReviewPage() {
                 }
               : {
                   ...incomingGroup,
+                  id:
+                    typeof incomingGroup.id === 'string' && incomingGroup.id
+                      ? incomingGroup.id
+                      : createId(),
                   items: [],
                 },
 
@@ -228,7 +269,10 @@ export default function CvReviewPage() {
           }
 
           pending.skillNames.add(skillName);
-          pending.group.items.push(skill);
+          pending.group.items.push({
+            ...skill,
+            id: typeof skill?.id === 'string' && skill.id ? skill.id : createId(),
+          });
         }
       });
 
@@ -236,19 +280,24 @@ export default function CvReviewPage() {
       for (const pending of pendingSkillGroups.values()) {
         if (pending.group.items.length === 0) continue;
 
+        appliedAny = true;
         if (pending.existingId) {
-          updateItem('skills', pending.existingId, {
-            items: pending.group.items,
-          });
+          nextSkills = nextSkills.map((group) =>
+            group.id === pending.existingId
+              ? { ...group, items: pending.group.items }
+              : group
+          );
         } else {
-          addItem('skills', pending.group);
+          nextSkills.push(pending.group);
         }
       }
 
       // 4. Merge the remaining list sections.
+      const nextSections = {};
       for (const section of LIST_SECTIONS) {
         if (section === 'skills') continue;
 
+        const existingItems = [...(portfolio[section] ?? [])];
         const entries = preview.sections[section] ?? [];
 
         entries.forEach((entry, index) => {
@@ -256,7 +305,40 @@ export default function CvReviewPage() {
 
           if (!isSelected(key, !entry.isDuplicate)) return;
 
-          addItem(section, entry.item);
+          appliedAny = true;
+          if (section === 'interests') {
+            existingItems.push(entry.item);
+          } else {
+            existingItems.push({
+              ...entry.item,
+              id:
+                typeof entry.item?.id === 'string' && entry.item.id
+                  ? entry.item.id
+                  : createId(),
+            });
+          }
+        });
+
+        nextSections[section] = existingItems;
+      }
+
+      if (appliedAny) {
+        const nextDataSource =
+          hadExistingData || portfolio.meta?.dataSource === 'mixed'
+            ? 'mixed'
+            : 'cv';
+
+        replacePortfolio({
+          ...portfolio,
+          meta: {
+            ...portfolio.meta,
+            dataSource: nextDataSource,
+            slug: createSlug(nextProfile.fullName),
+          },
+          profile: nextProfile,
+          about: nextAbout,
+          skills: nextSkills,
+          ...nextSections,
         });
       }
 
