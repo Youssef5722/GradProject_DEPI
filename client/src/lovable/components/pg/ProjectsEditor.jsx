@@ -309,9 +309,9 @@ export function ProjectsEditor() {
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent className="rounded-3xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete "{deleting?.name}"?</AlertDialogTitle>
+            <AlertDialogTitle>Delete &quot;{deleting?.name}&quot;?</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the project from your portfolio. You can't undo this.
+              This removes the project from your portfolio. You can&apos;t undo this.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

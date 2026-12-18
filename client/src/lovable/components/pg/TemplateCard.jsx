@@ -95,7 +95,7 @@ export function TemplateCard({
           <Button variant="pill" className="h-10" onClick={onPreview}>
             Preview
           </Button>
-          <Button variant={selected ? "soft" : "hero"} className="h-10" onClick={onUse}>
+          <Button variant={selected ? "soft" : "hero"} className="h-10" onClick={() => onUse(mode)}>
             {selected ? "Selected" : compact ? "Use" : "Use This Template"}
           </Button>
         </div>

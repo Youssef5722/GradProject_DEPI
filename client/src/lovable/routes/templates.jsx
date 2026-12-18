@@ -1,13 +1,17 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-import { PageIntro, SiteHeader } from "@/components/pg/SiteHeader";
+import { PageIntro } from "@/components/pg/SiteHeader";
 import { TemplateCard } from "@/components/pg/TemplateCard";
 import { TemplatePreviewDialog } from "@/components/pg/TemplatePreviewDialog";
 import { SAMPLE_CV_DRAFT, SAMPLE_DRAFT } from "@/portfolio/sample";
 import { TEMPLATE_LIST } from "@/portfolio/specs";
-import { usePortfolio } from "@/portfolio/store";
-
+import {
+  portfolioHasUserData,
+  resolveTemplateId,
+  toRendererDraft,
+} from "../../renderer/portfolioAdapter.js";
+import { usePortfolio } from "../../store/usePortfolio.js";
 
 export const Route = createFileRoute("/templates")({
   head: () => ({
@@ -24,19 +28,39 @@ export const Route = createFileRoute("/templates")({
 });
 
 // Example content for gallery previews: the sample profile plus sample experience.
-const PREVIEW_DRAFT = { ...SAMPLE_CV_DRAFT, personalInfo: SAMPLE_DRAFT.personalInfo };
+const SAMPLE_PREVIEW_DRAFT = { ...SAMPLE_CV_DRAFT, personalInfo: SAMPLE_DRAFT.personalInfo };
 
 function TemplatesPage() {
-  const { templateId, templateChosen, setTemplate } = usePortfolio();
+  const { portfolio, updateSettings } = usePortfolio();
   const navigate = useNavigate();
   const [previewing, setPreviewing] = useState(null);
-  const use = (template) => {
-    setTemplate(template.id);
-    void navigate({ to: "/builder" });
+
+  const selectedTemplateId = resolveTemplateId(portfolio?.settings?.templateId);
+  const usingUserData = useMemo(() => portfolioHasUserData(portfolio), [portfolio]);
+  const modalDraft = useMemo(
+    () => (usingUserData ? toRendererDraft(portfolio) : SAMPLE_PREVIEW_DRAFT),
+    [portfolio, usingUserData],
+  );
+
+  const handleUseTemplate = (template, chosenMode) => {
+    const resolvedMode =
+      chosenMode === "dark" || chosenMode === "light"
+        ? chosenMode
+        : portfolio?.settings?.theme?.mode || template.defaultTheme.mode;
+
+    updateSettings({
+      templateId: template.id,
+      theme: {
+        ...template.defaultTheme,
+        mode: resolvedMode,
+      },
+    });
+    setPreviewing(null);
+    void navigate({ to: "/builder/basics" });
   };
+
   return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader />
+    <div className="bg-background">
       <main className="mx-auto max-w-7xl px-5 py-14">
         <PageIntro
           eyebrow="Template gallery"
@@ -49,19 +73,20 @@ function TemplatesPage() {
               key={template.id}
               template={template}
               index={index}
-              draft={PREVIEW_DRAFT}
-              selected={templateChosen && templateId === template.id}
+              draft={SAMPLE_PREVIEW_DRAFT}
+              selected={selectedTemplateId === template.id}
               onPreview={() => setPreviewing(template)}
-              onUse={() => use(template)}
+              onUse={(mode) => handleUseTemplate(template, mode)}
             />
           ))}
         </div>
       </main>
       <TemplatePreviewDialog
         template={previewing}
-        draft={PREVIEW_DRAFT}
+        draft={modalDraft}
+        usingUserData={usingUserData}
         onClose={() => setPreviewing(null)}
-        onUse={use}
+        onUse={(template, mode) => handleUseTemplate(template, mode)}
       />
     </div>
   );

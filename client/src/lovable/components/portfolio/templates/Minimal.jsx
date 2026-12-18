@@ -27,6 +27,7 @@ const textLink =
 function Row({ id, title, children }) {
   return (
     <section
+      id={id}
       data-pf-section={id}
       className="grid gap-5 border-t border-pf-line py-12 [counter-increment:section] @2xl:grid-cols-[10rem_minmax(0,1fr)] @2xl:gap-10 @5xl:grid-cols-[13rem_minmax(0,1fr)] @5xl:py-16"
     >
@@ -46,14 +47,14 @@ function Shell({ draft, visible, children }) {
         <span className="font-pf-display text-xl tracking-tight">{displayName(draft)}</span>
         <nav aria-label="Portfolio sections" className="flex flex-wrap gap-x-6 gap-y-2">
           {items.map((key) => (
-            <button
+            <a
               key={key}
-              type="button"
+              href={`#${key}`}
               onClick={(e) => scrollToSection(e, key)}
               className={`${label} cursor-pointer transition-colors hover:text-pf-ink`}
             >
               {SECTION_LABELS[key]}
-            </button>
+            </a>
           ))}
         </nav>
       </header>
@@ -74,9 +75,9 @@ function Shell({ draft, visible, children }) {
                 {name}
               </a>
             ))}
-            <button type="button" onClick={(e) => scrollToSection(e, "home")} className={`${textLink} cursor-pointer`}>
+            <a href="#home" onClick={(e) => scrollToSection(e, "home")} className={`${textLink} cursor-pointer`}>
               Back to top ↑
-            </button>
+            </a>
           </div>
         </div>
       </footer>
@@ -88,7 +89,7 @@ function Hero({ draft }) {
   const [first = "", ...rest] = displayName(draft).split(/\s+/);
   const links = socialLinks(draft);
   return (
-    <section data-pf-section="home" className="py-12 @2xl:py-16 @5xl:py-24">
+    <section id="home" data-pf-section="home" className="py-12 @2xl:py-16 @5xl:py-24">
       <div className="grid gap-10 @2xl:grid-cols-[minmax(0,1fr)_13rem] @2xl:items-end @5xl:grid-cols-[minmax(0,1fr)_19rem] @5xl:gap-16">
         <div className="min-w-0">
           <p className={label}>{displayTitle(draft)}</p>

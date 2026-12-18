@@ -3,6 +3,8 @@ import { Sparkles } from "lucide-react";
 
 import { isDraftEmpty, sectionHasContent } from "@/portfolio/rules";
 
+import { getContrastTextColor } from "../../../renderer/shared/helpers.js";
+
 
 
 import { CreativePortfolioTemplate } from "./templates/Creative";
@@ -26,13 +28,17 @@ export function PortfolioRenderer({ draft, spec }) {
     (key) => spec.visibility[key] && sectionHasContent(draft, key),
   );
   const colors = spec.themes[spec.mode];
+  const accent = spec.customPrimaryColor || colors.accent;
+  const onAccent = spec.customPrimaryColor
+    ? getContrastTextColor(spec.customPrimaryColor)
+    : colors.onAccent;
   const theme = {
     "--pf-bg": colors.bg,
     "--pf-surface": colors.surface,
     "--pf-soft": colors.soft,
-    "--pf-accent": colors.accent,
+    "--pf-accent": accent,
     "--pf-accent-2": colors.accent2,
-    "--pf-on-accent": colors.onAccent,
+    "--pf-on-accent": onAccent,
     "--pf-deep": colors.deep,
     "--pf-on-deep": colors.onDeep,
     "--pf-ink": colors.ink,
@@ -40,7 +46,7 @@ export function PortfolioRenderer({ draft, spec }) {
     "--pf-line": colors.line,
     "--pf-display": colors.displayFont,
     colorScheme: spec.mode,
-  } ;
+  };
   const { Shell, Hero } = template;
 
   return (
