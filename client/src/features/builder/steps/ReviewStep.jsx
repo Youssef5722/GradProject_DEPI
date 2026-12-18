@@ -11,14 +11,14 @@ const REVIEW_SECTIONS = [
       const profile = portfolio?.profile || {};
       return Boolean(
         profile.fullName ||
-        profile.headline ||
-        profile.email ||
-        profile.phone ||
-        profile.website ||
-        profile.photoUrl ||
-        profile.location?.city ||
-        profile.location?.country ||
-        (portfolio?.links || []).length
+          profile.headline ||
+          profile.email ||
+          profile.phone ||
+          profile.website ||
+          profile.photoUrl ||
+          profile.location?.city ||
+          profile.location?.country ||
+          (portfolio?.links || []).length
       );
     },
   },
@@ -72,10 +72,8 @@ export default function ReviewStep() {
     updateSettings({
       templateId: nextTemplate.id,
       theme: {
-        ...theme,
-        secondaryColor: nextTemplate.defaultTheme.secondaryColor,
-        fontHeading: nextTemplate.defaultTheme.fontHeading,
-        fontBody: nextTemplate.defaultTheme.fontBody,
+        ...nextTemplate.defaultTheme,
+        mode: theme.mode || nextTemplate.defaultTheme.mode,
       },
     });
   };
@@ -89,6 +87,15 @@ export default function ReviewStep() {
     });
   };
 
+  const handleResetColor = () => {
+    updateSettings({
+      theme: {
+        ...theme,
+        primaryColor: activeTemplate.defaultTheme.primaryColor,
+      },
+    });
+  };
+
   const handleModeChange = (value) => {
     updateSettings({
       theme: {
@@ -98,9 +105,14 @@ export default function ReviewStep() {
     });
   };
 
+  const currentColor = theme.primaryColor || activeTemplate.defaultTheme.primaryColor;
+  const isCustomColor =
+    currentColor.toLowerCase() !== activeTemplate.defaultTheme.primaryColor.toLowerCase() &&
+    currentColor.toLowerCase() !== '#2563eb';
+
   return (
     <section className="builder-step review-step">
-      <h2>Review & Style</h2>
+      <h2>Review &amp; Style</h2>
       <p>Review your portfolio information and customize its appearance.</p>
 
       <div
@@ -129,23 +141,30 @@ export default function ReviewStep() {
         </ul>
       </div>
 
-      <div className="review-sections">
-        <h3>Portfolio Summary</h3>
+      <div className="review-sections mb-4">
+        <h3 className="h5 mb-3">Portfolio Summary</h3>
 
-        {REVIEW_SECTIONS.map((section) => {
-          const hasData = section.getData(portfolio);
+        <div className="d-grid gap-2">
+          {REVIEW_SECTIONS.map((section) => {
+            const hasData = section.getData(portfolio);
 
-          return (
-            <div className="review-section" key={section.slug}>
-              <div>
-                <strong>{section.title}</strong>
-                <p>{hasData ? 'Data added' : 'No data yet'}</p>
+            return (
+              <div
+                className="review-section d-flex justify-content-between align-items-center border rounded p-3"
+                key={section.slug}
+              >
+                <div>
+                  <strong>{section.title}</strong>
+                  <p className="mb-0 small text-muted">{hasData ? 'Data added' : 'No data yet'}</p>
+                </div>
+
+                <Link to={`/builder/${section.slug}`} className="btn btn-outline-secondary btn-sm">
+                  {hasData ? 'Edit' : 'Add data'}
+                </Link>
               </div>
-
-              <Link to={`/builder/${section.slug}`}>{hasData ? 'Edit' : 'Add data'}</Link>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
       <div className="review-style-settings mt-4">
@@ -171,20 +190,31 @@ export default function ReviewStep() {
 
         <div className="style-field mb-3">
           <label htmlFor="primaryColor" className="form-label">
-            Primary Color
+            Accent Color
           </label>
-          <input
-            id="primaryColor"
-            type="color"
-            className="form-control form-control-color"
-            value={theme.primaryColor || activeTemplate.defaultTheme.primaryColor}
-            onChange={(e) => handleColorChange(e.target.value)}
-          />
+          <div className="d-flex align-items-center gap-3">
+            <input
+              id="primaryColor"
+              type="color"
+              className="form-control form-control-color"
+              value={currentColor}
+              onChange={(e) => handleColorChange(e.target.value)}
+            />
+            {isCustomColor && (
+              <button
+                type="button"
+                className="btn btn-outline-secondary btn-sm"
+                onClick={handleResetColor}
+              >
+                Reset to template default
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="style-field mb-3">
           <label htmlFor="themeMode" className="form-label">
-            Appearance
+            Portfolio Appearance
           </label>
           <select
             id="themeMode"

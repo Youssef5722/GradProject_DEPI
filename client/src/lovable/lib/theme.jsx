@@ -18,11 +18,20 @@ export const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem("${THE
 const Ctx = createContext(null);
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState("light");
+  const [theme, setThemeState] = useState(() => {
+    if (typeof document !== "undefined" && document.documentElement.classList.contains("dark")) {
+      return "dark";
+    }
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
 
   useEffect(() => {
-    setThemeState(document.documentElement.classList.contains("dark") ? "dark" : "light");
-  }, []);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
 
   const setTheme = useCallback((next) => {
     const root = document.documentElement;

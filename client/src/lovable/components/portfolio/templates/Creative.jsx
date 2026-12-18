@@ -43,14 +43,14 @@ function Shell({ draft, visible, children }) {
           </span>
           <nav aria-label="Portfolio sections" className="hidden items-center gap-1 @5xl:flex">
             {items.map((key) => (
-              <button
+              <a
                 key={key}
-                type="button"
+                href={`#${key}`}
                 onClick={(e) => scrollToSection(e, key)}
                 className="cursor-pointer rounded-full px-4 py-1.5 font-pf-display text-base italic transition-colors hover:bg-pf-on-deep hover:text-pf-deep"
               >
                 {SECTION_LABELS[key]}
-              </button>
+              </a>
             ))}
           </nav>
           {email ? (
@@ -68,14 +68,14 @@ function Shell({ draft, visible, children }) {
         {items.length > 0 && (
           <nav aria-label="Portfolio sections" className="mt-3 flex flex-wrap gap-2 @5xl:hidden">
             {items.map((key) => (
-              <button
+              <a
                 key={key}
-                type="button"
+                href={`#${key}`}
                 onClick={(e) => scrollToSection(e, key)}
                 className="cursor-pointer rounded-full border border-pf-ink/40 px-3.5 py-1 font-pf-display text-sm italic"
               >
                 {SECTION_LABELS[key]}
-              </button>
+              </a>
             ))}
           </nav>
         )}
@@ -111,7 +111,7 @@ function Hero({ draft }) {
   const email = draft.personalInfo.email.trim();
   const collage = draft.projects[0];
   return (
-    <section data-pf-section="home" className="relative pb-16 pt-10 @5xl:pb-24">
+    <section id="home" data-pf-section="home" className="relative pb-16 pt-10 @5xl:pb-24">
       <div aria-hidden className="absolute -left-24 top-24 size-72 rounded-blob bg-pf-accent-2/30" />
       <div aria-hidden className="absolute -right-16 bottom-0 size-64 rounded-blob-2 border-2 border-pf-accent/40" />
       <div className={`${wrap} relative`}>
@@ -143,13 +143,13 @@ function Hero({ draft }) {
             )}
             <div className="mt-6 flex flex-wrap gap-3">
               {draft.projects.length > 0 && (
-                <button
-                  type="button"
+                <a
+                  href="#projects"
                   onClick={(e) => scrollToSection(e, "projects")}
                   className="cursor-pointer rounded-full bg-pf-deep px-6 py-3 text-sm font-bold text-pf-on-deep transition-transform hover:-translate-y-0.5 hover:-rotate-1"
                 >
                   See my work ↓
-                </button>
+                </a>
               )}
               {email && (
                 <a
@@ -240,7 +240,7 @@ function Projects({ draft }) {
   const [featured, ...others] = draft.projects;
   if (!featured) return null;
   return (
-    <section data-pf-section="projects" className={`${wrap} py-14 @5xl:py-24`}>
+    <section id="projects" data-pf-section="projects" className={`${wrap} py-14 @5xl:py-24`}>
       <div className="flex items-end justify-between gap-4">
         <h2 className={bigHeading}>
           Featured <span className="font-pf-display font-normal normal-case italic text-pf-accent">work</span>
@@ -301,7 +301,7 @@ const BENTO = [
 
 function Skills({ draft }) {
   return (
-    <section data-pf-section="skills" className="relative bg-pf-surface py-14 @5xl:py-24">
+    <section id="skills" data-pf-section="skills" className="relative bg-pf-surface py-14 @5xl:py-24">
       <Star className="absolute right-[8%] top-10 size-12 text-pf-accent-2/50" />
       <div className={wrap}>
         <h2 className={bigHeading}>
@@ -327,7 +327,7 @@ function Skills({ draft }) {
 
 function About({ draft }) {
   return (
-    <section data-pf-section="about" className={`${wrap} py-14 @5xl:py-24`}>
+    <section id="about" data-pf-section="about" className={`${wrap} py-14 @5xl:py-24`}>
       <div className="grid gap-10 @2xl:grid-cols-12 @2xl:items-center">
         <div className="relative mx-auto w-48 @2xl:col-span-4 @2xl:w-full @2xl:max-w-64">
           <div aria-hidden className="absolute -inset-5 rounded-blob bg-pf-accent-2/40" />
@@ -344,7 +344,7 @@ function About({ draft }) {
 
 function Experience({ draft }) {
   return (
-    <section data-pf-section="experience" className={`${wrap} pb-14 @5xl:pb-24`}>
+    <section id="experience" data-pf-section="experience" className={`${wrap} pb-14 @5xl:pb-24`}>
       <h2 className={bigHeading}>Experience</h2>
       <div className="mt-8 divide-y-2 divide-pf-ink border-y-2 border-pf-ink">
         {draft.experience.map((item, i) => (
@@ -369,7 +369,7 @@ function Experience({ draft }) {
 
 function Education({ draft }) {
   return (
-    <section data-pf-section="education" className={`${wrap} pb-14 @5xl:pb-24`}>
+    <section id="education" data-pf-section="education" className={`${wrap} pb-14 @5xl:pb-24`}>
       <h2 className={bigHeading}>Education</h2>
       <div className="mt-8 grid gap-5 @2xl:grid-cols-2">
         {draft.education.map((item, i) => (
@@ -389,7 +389,7 @@ function Education({ draft }) {
 
 function Certifications({ draft }) {
   return (
-    <section data-pf-section="certifications" className={`${wrap} pb-14 @5xl:pb-24`}>
+    <section id="certifications" data-pf-section="certifications" className={`${wrap} pb-14 @5xl:pb-24`}>
       <h2 className={sticker}>✦ Certifications</h2>
       <div className="mt-6 flex flex-wrap gap-4">
         {draft.certifications.map((item, i) => (
@@ -414,6 +414,7 @@ function Contact({ draft }) {
   const links = socialLinks(draft, false);
   return (
     <section
+      id="contact"
       data-pf-section="contact"
       className="relative overflow-hidden rounded-t-[3rem] bg-pf-gradient py-16 text-pf-on-accent @5xl:py-28"
     >
@@ -422,7 +423,7 @@ function Contact({ draft }) {
       <div className={`${wrap} relative grid gap-10 @5xl:grid-cols-[minmax(0,1fr)_auto] @5xl:items-end`}>
         <div>
           <h2 className="text-5xl font-extrabold uppercase leading-[0.9] tracking-tighter @2xl:text-7xl @5xl:text-8xl">
-            Let's make something{" "}
+            Let&apos;s make something{" "}
             <span className="font-pf-display font-normal normal-case italic">together.</span>
           </h2>
           <div className="mt-8 flex flex-wrap gap-3">

@@ -18,6 +18,14 @@ export const TEMPLATE_SPECS = {
     description:
       "A split-screen introduction with a layered portrait, technology chips and image-led project cards.",
     idealFor: "Frontend developers, software engineers and IT students",
+    tags: ["Developer", "Tech Editorial", "Split Hero"],
+    defaultTheme: {
+      primaryColor: "#80583d",
+      secondaryColor: "#35231d",
+      fontHeading: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+      fontBody: "'Inter', system-ui, -apple-system, sans-serif",
+      mode: "light",
+    },
     heroVariant: "image-right",
     sectionOrder: [
       "about",
@@ -64,6 +72,14 @@ export const TEMPLATE_SPECS = {
     description:
       "A typography-led page with serif headings, thin rules, numbered sections and an editorial project list.",
     idealFor: "Students, fresh graduates and job seekers",
+    tags: ["Editorial", "Minimal", "Serif"],
+    defaultTheme: {
+      primaryColor: "#62432f",
+      secondaryColor: "#35231d",
+      fontHeading: "'Playfair Display', Georgia, 'Times New Roman', serif",
+      fontBody: "'Inter', system-ui, -apple-system, sans-serif",
+      mode: "light",
+    },
     heroVariant: "left-aligned",
     sectionOrder: [
       "about",
@@ -109,6 +125,14 @@ export const TEMPLATE_SPECS = {
     description:
       "Oversized type, overlapping portrait frames, a featured project, a bento grid of skills and a large gallery.",
     idealFor: "UI/UX designers, creative developers and digital creators",
+    tags: ["Creative", "Bento Grid", "Bold"],
+    defaultTheme: {
+      primaryColor: "#a8754f",
+      secondaryColor: "#4a3025",
+      fontHeading: "'Playfair Display', Georgia, 'Times New Roman', serif",
+      fontBody: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+      mode: "light",
+    },
     heroVariant: "bold-asymmetric",
     sectionOrder: [
       "projects",

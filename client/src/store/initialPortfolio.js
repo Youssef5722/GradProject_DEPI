@@ -1,13 +1,13 @@
 import { SCHEMA_VERSION } from '@pg/shared';
 
 export const DEFAULT_PORTFOLIO_SLUG = 'developer-portfolio';
-export const DEFAULT_TEMPLATE_ID = 'modern-minimal';
+export const DEFAULT_TEMPLATE_ID = 'modern';
 
 export const DEFAULT_THEME = {
-  primaryColor: '#2563eb',
-  secondaryColor: '#0f172a',
-  fontHeading: 'Space Grotesk',
-  fontBody: 'Inter',
+  primaryColor: '#80583d',
+  secondaryColor: '#35231d',
+  fontHeading: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+  fontBody: "'Inter', system-ui, -apple-system, sans-serif",
   mode: 'light',
 };
 

@@ -259,6 +259,15 @@
     scroll-behavior: smooth;
   }
 
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
   /* Colours ease into the other theme while it is being switched. */
   html.theme-switching *,
   html.theme-switching *::before,

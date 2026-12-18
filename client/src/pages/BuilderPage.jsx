@@ -1,15 +1,32 @@
-import { useEffect } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Eye,
+  RotateCcw,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { useState } from 'react';
-import { usePortfolio } from '../store/usePortfolio';
-import BasicsStep from '../features/builder/steps/BasicsStep';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import AboutStep from '../features/builder/steps/AboutStep';
-import SkillsStep from '../features/builder/steps/SkillsStep';
-import ProjectsStep from '../features/builder/steps/ProjectsStep';
-import ExperienceStep from '../features/builder/steps/ExperienceStep.jsx';
+import BasicsStep from '../features/builder/steps/BasicsStep';
 import EducationStep from '../features/builder/steps/EducationStep';
+import ExperienceStep from '../features/builder/steps/ExperienceStep.jsx';
 import ExtrasStep from '../features/builder/steps/ExtrasStep';
+import ProjectsStep from '../features/builder/steps/ProjectsStep';
 import ReviewStep from '../features/builder/steps/ReviewStep';
+import SkillsStep from '../features/builder/steps/SkillsStep';
+import { SiteHeader } from '../lovable/components/pg/SiteHeader.jsx';
+import {
+  DevicePreview,
+  DeviceSwitch,
+  ModeSwitch,
+} from '../lovable/components/portfolio/DevicePreview.jsx';
+import { Button } from '../lovable/components/ui/button.jsx';
+import { toRendererDraft, toRendererSpec } from '../renderer/portfolioAdapter.js';
+import { getTemplate, templates } from '../renderer/registry.js';
+import { usePortfolio } from '../store/usePortfolio';
+import { LAST_BUILDER_STEP_KEY } from './PreviewPage';
 
 const steps = [
   { slug: 'basics', title: 'Personal Information', short: 'Personal Info', component: BasicsStep },
@@ -28,70 +45,248 @@ function hasValue(value) {
   if (value && typeof value === 'object') return Object.values(value).some(hasValue);
   return value !== null && value !== undefined && value !== false;
 }
+
 function stepHasData(portfolio, slug) {
   if (!portfolio) return false;
-  const fields = { basics: [portfolio.profile, portfolio.links], about: [portfolio.about?.text], skills: [portfolio.skills], projects: [portfolio.projects], experience: [portfolio.experience], education: [portfolio.education], extras: [portfolio.certificates, portfolio.languages, portfolio.awards, portfolio.volunteering, portfolio.interests] };
+  const fields = {
+    basics: [portfolio.profile, portfolio.links],
+    about: [portfolio.about?.text],
+    skills: [portfolio.skills],
+    projects: [portfolio.projects],
+    experience: [portfolio.experience],
+    education: [portfolio.education],
+    extras: [
+      portfolio.certificates,
+      portfolio.languages,
+      portfolio.awards,
+      portfolio.volunteering,
+      portfolio.interests,
+    ],
+  };
   return (fields[slug] || []).some(hasValue);
-}
-
-function PortfolioLivePreview({ portfolio, device, mode }) {
-  const profile = portfolio?.profile || {};
-  const name = profile.fullName || 'Your Name';
-  const title = profile.headline || 'Your professional title';
-  const skills = (portfolio?.skills || []).flatMap(group => (group.items || []).map(item => item.name)).slice(0, 10);
-  const projects = (portfolio?.projects || []).slice(0, 3);
-  return (
-    <div className={`pg-live-site ${mode === 'dark' ? 'is-dark' : ''} ${device}`}>
-      <div className="pg-live-nav"><span className="pg-live-avatar">{name.slice(0, 2).toUpperCase()}</span><strong>{name}</strong><span className="pg-live-navlinks">About　 Skills　 Projects　 Contact</span></div>
-      <section className="pg-live-hero">
-        <div className="pg-live-copy"><span className="pg-live-kicker">✦ HELLO, WORLD — I'M</span><h1>{name}</h1><h2>{title}</h2><p>{portfolio?.about?.text || 'Add a short introduction to tell visitors who you are and what you build.'}</p><span className="pg-live-contact">Get in touch ↗</span></div>
-        <div className="pg-live-photo">{profile.photoUrl ? <img src={profile.photoUrl} alt="Profile" /> : <div className="pg-live-placeholder"><span>♙</span></div>}</div>
-      </section>
-      <div className="pg-live-lower">
-        <section><small>01 / WHAT I DO</small><h3>Skills & Expertise</h3><div className="pg-live-tags">{(skills.length ? skills : ['Your skills will appear here']).map((skill, i) => <span key={`${skill}-${i}`}>{skill}</span>)}</div></section>
-        <section><small>02 / SELECTED WORK</small><h3>Featured Projects</h3><div className="pg-live-projects">{(projects.length ? projects : [{ title: 'Your first project', description: 'Your project description will appear here.' }]).map((project, i) => <article key={project.id || i}><b>{project.title || 'Untitled Project'}</b><p>{project.description || 'A short description of your work.'}</p></article>)}</div></section>
-      </div>
-    </div>
-  );
 }
 
 export default function BuilderPage() {
   const { step } = useParams();
   const navigate = useNavigate();
-  const { portfolio } = usePortfolio();
+  const { portfolio, updateSettings, resetPortfolio } = usePortfolio();
   const [device, setDevice] = useState('desktop');
-  const [mode, setMode] = useState('light');
-  const currentIndex = steps.findIndex(item => item.slug === step);
+  const [confirmStartOver, setConfirmStartOver] = useState(false);
+
+  const currentIndex = steps.findIndex((item) => item.slug === step);
+  const activeSlug = currentIndex === -1 ? 'basics' : steps[currentIndex].slug;
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(LAST_BUILDER_STEP_KEY, activeSlug);
+    } catch {
+      // Ignore sessionStorage failures in restricted environments.
+    }
+  }, [activeSlug]);
+
+  const rendererDraft = useMemo(() => toRendererDraft(portfolio), [portfolio]);
+  const rendererSpec = useMemo(() => toRendererSpec(portfolio), [portfolio]);
+  const activeTemplate = useMemo(
+    () => getTemplate(portfolio?.settings?.templateId),
+    [portfolio?.settings?.templateId]
+  );
+
   if (currentIndex === -1) return <Navigate to="/builder/basics" replace />;
+
   const currentStep = steps[currentIndex];
   const StepComponent = currentStep.component;
-  const progress = Math.round((steps.filter(item => stepHasData(portfolio, item.slug)).length / steps.length) * 100);
-  const goNext = () => navigate(currentIndex === steps.length - 1 ? '/preview' : `/builder/${steps[currentIndex + 1].slug}`);
-  const goBack = () => currentIndex > 0 && navigate(`/builder/${steps[currentIndex - 1].slug}`);
+  const isLastStep = currentIndex === steps.length - 1;
+  const progress = Math.round(
+    (steps.filter((item) => stepHasData(portfolio, item.slug)).length / steps.length) * 100
+  );
+
+  const goNext = () => {
+    if (isLastStep) {
+      navigate('/preview', { state: { fromStep: currentStep.slug } });
+    } else {
+      navigate(`/builder/${steps[currentIndex + 1].slug}`);
+    }
+  };
+
+  const goBack = () => {
+    if (currentIndex > 0) {
+      navigate(`/builder/${steps[currentIndex - 1].slug}`);
+    }
+  };
+
+  const handleTemplateSwitch = (nextTemplateId) => {
+    const nextTemplate = getTemplate(nextTemplateId);
+    const currentMode = portfolio?.settings?.theme?.mode || nextTemplate.defaultTheme.mode;
+    updateSettings({
+      templateId: nextTemplate.id,
+      theme: {
+        ...nextTemplate.defaultTheme,
+        mode: currentMode,
+      },
+    });
+  };
+
+  const handlePortfolioModeChange = (nextMode) => {
+    updateSettings({
+      theme: {
+        ...(portfolio?.settings?.theme || {}),
+        mode: nextMode,
+      },
+    });
+  };
+
+  const handleConfirmStartOver = () => {
+    setConfirmStartOver(false);
+    resetPortfolio();
+    navigate('/builder/basics');
+  };
+
+  const headerActions = (
+    <div className="flex items-center gap-1.5">
+      <span className="hidden items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-success 2xl:inline-flex">
+        <Check className="size-3.5" /> Saved
+      </span>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="h-9 px-2.5 text-muted-foreground hover:text-destructive"
+        onClick={() => setConfirmStartOver(true)}
+        title="Reset draft and start over"
+        aria-label="Start over"
+      >
+        <RotateCcw className="size-4" />
+        <span className="hidden xl:inline">Start Over</span>
+      </Button>
+      <Button asChild variant="hero" size="sm" className="h-9 px-3.5">
+        <Link to="/preview" state={{ fromStep: currentStep.slug }}>
+          <Eye className="size-4" />
+          <span className="hidden sm:inline">Preview</span>
+        </Link>
+      </Button>
+    </div>
+  );
 
   return (
-    <main className="pg-builder-shell">
-      <header className="pg-builder-header">
-        <Link to="/" className="pg-builder-brand"><span className="pg-brand-mark">✦</span><span>Portfolio<span>Genie</span></span></Link>
-        <nav><Link to="/start">Start</Link><Link to="/templates">Templates</Link><Link to="/cv/editor">CV Editor</Link><span className="active">Builder</span></nav>
-        <div className="pg-save-status"><i /> All changes saved <button type="button" aria-label="Toggle preview theme" onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>{mode === 'light' ? '☼' : '☾'}</button></div>
-      </header>
+    <div className="pg-builder-shell">
+      <SiteHeader actions={headerActions} />
+
       <div className="pg-builder-workspace">
         <section className="pg-editor-pane">
-          <div className="pg-progress-row"><div className="pg-progress-track"><span style={{ width: `${progress}%` }} /></div><strong>{progress}% complete</strong></div>
-          <nav className="pg-step-tabs" aria-label="Builder sections">{steps.map((item, index) => <button key={item.slug} type="button" onClick={() => navigate(`/builder/${item.slug}`)} className={index === currentIndex ? 'selected' : stepHasData(portfolio, item.slug) ? 'has-data' : ''}>{item.short}</button>)}</nav>
+          <div className="pg-progress-row">
+            <div className="pg-progress-track">
+              <span style={{ width: `${progress}%` }} />
+            </div>
+            <strong>{progress}% complete</strong>
+          </div>
+
+          <nav className="pg-step-tabs" aria-label="Builder sections">
+            {steps.map((item, index) => (
+              <button
+                key={item.slug}
+                type="button"
+                onClick={() => navigate(`/builder/${item.slug}`)}
+                aria-current={index === currentIndex ? 'step' : undefined}
+                className={
+                  index === currentIndex
+                    ? 'selected'
+                    : stepHasData(portfolio, item.slug)
+                      ? 'has-data'
+                      : ''
+                }
+              >
+                {item.short}
+              </button>
+            ))}
+          </nav>
+
           <div className="pg-editor-card">
-            <div className="pg-editor-heading"><h1>{currentStep.title}</h1><p>{currentIndex === 0 ? 'The basics visitors see first.' : 'Add the details that make your portfolio yours.'}</p></div>
-            <div className="pg-step-content"><StepComponent title={currentStep.title} /></div>
-            <div className="pg-editor-actions"><button type="button" className="pg-back-button" onClick={goBack} disabled={currentIndex === 0}>Back</button><span>Step {currentIndex + 1} of {steps.length}</span><button type="button" className="pg-next-button" onClick={goNext}>{currentIndex === steps.length - 1 ? 'Preview portfolio' : 'Continue'} <span>→</span></button></div>
+            <div className="pg-editor-heading">
+              <h1>{currentStep.title}</h1>
+              <p>
+                {currentIndex === 0
+                  ? 'The basics visitors see first.'
+                  : 'Add the details that make your portfolio yours.'}
+              </p>
+            </div>
+
+            <div className="pg-step-content legacy">
+              <StepComponent title={currentStep.title} />
+            </div>
+
+            <div className="pg-editor-actions">
+              <button
+                type="button"
+                className="pg-back-button"
+                onClick={goBack}
+                disabled={currentIndex === 0}
+              >
+                <ArrowLeft className="size-4" />
+                Back
+              </button>
+
+              <span>
+                Step {currentIndex + 1} of {steps.length}
+              </span>
+
+              <button type="button" className="pg-next-button" onClick={goNext}>
+                {isLastStep ? 'Preview portfolio' : 'Continue'}
+                <ArrowRight className="size-4" />
+              </button>
+            </div>
           </div>
         </section>
+
         <section className="pg-preview-pane">
-          <div className="pg-preview-toolbar"><strong>Live Preview</strong><div className="pg-preview-controls"><div className="pg-mode-switch"><button className={mode === 'light' ? 'active' : ''} onClick={() => setMode('light')} type="button">☼ <span>Light</span></button><button className={mode === 'dark' ? 'active' : ''} onClick={() => setMode('dark')} type="button">☾ <span>Dark</span></button></div><div className="pg-device-switch">{[['desktop','▰'],['tablet','▯'],['mobile','▯']].map(([id, icon]) => <button key={id} type="button" aria-label={`${id} preview`} className={device === id ? 'active' : ''} onClick={() => setDevice(id)}>{icon}</button>)}</div></div></div>
-          <div className="pg-browser-frame"><div className="pg-browser-top"><div className="pg-browser-dots"><i/><i/><i/></div><span>{(portfolio?.profile?.fullName || 'yourname').toLowerCase().replace(/\s+/g, '')}.dev</span><b /></div><div className="pg-browser-content"><PortfolioLivePreview portfolio={portfolio} device={device} mode={mode} /></div></div>
-          <p className="pg-preview-hint">Your changes appear here as you build your portfolio.</p>
+          <div className="pg-preview-toolbar">
+            <div className="flex flex-wrap items-center gap-3">
+              <strong>Live Preview</strong>
+              <label className="sr-only" htmlFor="live-preview-template">
+                Portfolio Template
+              </label>
+              <select
+                id="live-preview-template"
+                value={activeTemplate.id}
+                onChange={(e) => handleTemplateSwitch(e.target.value)}
+                className="h-9 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground shadow-soft focus:outline-hidden focus:ring-2 focus:ring-ring"
+              >
+                {templates.map((tpl) => (
+                  <option key={tpl.id} value={tpl.id}>
+                    {tpl.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <ModeSwitch mode={rendererSpec.mode} onChange={handlePortfolioModeChange} />
+              <DeviceSwitch device={device} onChange={setDevice} />
+            </div>
+          </div>
+
+          <div className="min-h-0 flex-1 flex flex-col">
+            <DevicePreview
+              draft={rendererDraft}
+              spec={rendererSpec}
+              device={device}
+              className="min-h-0 flex-1"
+            />
+          </div>
+
+          <p className="pg-preview-hint">
+            Showing {activeTemplate.name} ({rendererSpec.mode} mode) — your changes update live.
+          </p>
         </section>
       </div>
-    </main>
+
+      <ConfirmDialog
+        open={confirmStartOver}
+        title="Start a new portfolio?"
+        description="This will permanently clear your saved portfolio draft and reset all fields."
+        confirmLabel="Yes, Start Over"
+        onConfirm={handleConfirmStartOver}
+        onCancel={() => setConfirmStartOver(false)}
+      />
+    </div>
   );
 }

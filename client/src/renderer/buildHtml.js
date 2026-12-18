@@ -1,13 +1,13 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { PortfolioRenderer } from '../lovable/components/portfolio/PortfolioRenderer.jsx';
+import { toRendererDraft, toRendererSpec } from './portfolioAdapter.js';
 import { DEFAULT_TEMPLATE_ID, getTemplate } from './registry.js';
-import {
-  deriveSeo,
-  getContrastTextColor,
-  sanitizeHexColor,
-  sanitizeUrl,
-} from './shared/helpers.js';
+import { deriveSeo } from './shared/helpers.js';
 import baseCss from './themes/base.css?raw';
+
+const GOOGLE_FONTS_URL =
+  'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
 
 function escapeHtml(value = '') {
   return String(value)
@@ -22,8 +22,63 @@ function escapeStyleContent(css = '') {
   return String(css).replace(/<\/style/gi, '<\\/style');
 }
 
+function shouldSkipStylesheet(sheet) {
+  const devId = sheet?.ownerNode?.getAttribute?.('data-vite-dev-id') || '';
+  if (devId && (devId.includes('legacy.css') || devId.includes('preview.css'))) {
+    return true;
+  }
+  const href = sheet?.href || '';
+  if (href.includes('fonts.googleapis.com')) {
+    return true;
+  }
+  return false;
+}
+
+function shouldSkipRule(cssText) {
+  if (!cssText) return true;
+  const trimmed = cssText.trimStart();
+  if (trimmed.startsWith('@scope (.legacy)') || trimmed.startsWith('@scope(.legacy)')) {
+    return true;
+  }
+  if (/^\.pg-(builder|editor|preview|live-|browser-|step-|save-|progress-|modal-|tpl-|device-)/.test(trimmed)) {
+    return true;
+  }
+  return false;
+}
+
 /**
- * Compiles a portfolio object into a complete, self-contained HTML5 document string.
+ * Collects the compiled Tailwind / design-system CSS from loaded same-origin stylesheets
+ * so exported HTML matches the live preview pixel-for-pixel offline.
+ */
+function collectDesignCss() {
+  if (typeof document === 'undefined' || !document.styleSheets) {
+    return baseCss;
+  }
+
+  const chunks = [];
+  for (const sheet of document.styleSheets) {
+    if (shouldSkipStylesheet(sheet)) continue;
+    let rules;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      continue;
+    }
+    if (!rules) continue;
+    for (const rule of rules) {
+      const text = rule.cssText;
+      if (!shouldSkipRule(text)) {
+        chunks.push(text);
+      }
+    }
+  }
+
+  return chunks.length > 0 ? chunks.join('\n') : baseCss;
+}
+
+/**
+ * Compiles a portfolio object into a complete, self-contained HTML5 document string
+ * using the active template (`modern`, `minimal`, or `creative`).
  *
  * @param {object} portfolio
  * @returns {string}
@@ -33,57 +88,30 @@ export function buildHtml(portfolio = {}) {
   const templateId = safePortfolio.settings?.templateId || DEFAULT_TEMPLATE_ID;
   const template = getTemplate(templateId);
 
-  if (!template?.component) {
+  if (!template) {
     throw new Error(`Template "${templateId}" could not be resolved.`);
   }
 
-  const theme = safePortfolio.settings?.theme || {};
-  const defaultTheme = template.defaultTheme || {};
-
-  const mode = theme.mode === 'dark' ? 'dark' : 'light';
-  const primaryColor = sanitizeHexColor(theme.primaryColor, defaultTheme.primaryColor || '#2563eb');
-  const onPrimaryColor = getContrastTextColor(primaryColor);
-  const secondaryColor = sanitizeHexColor(defaultTheme.secondaryColor, '#0f172a');
-
-  // Normalize settings.theme.mode onto the rendered portfolio so the template root
-  // always reflects the resolved mode even when settings.theme is omitted.
-  const renderPortfolio = {
-    ...safePortfolio,
-    settings: {
-      ...safePortfolio.settings,
-      templateId: template.id,
-      theme: {
-        ...theme,
-        primaryColor,
-        mode,
-      },
-    },
-  };
+  const draft = toRendererDraft(safePortfolio);
+  const spec = toRendererSpec(safePortfolio, { templateId: template.id });
+  const mode = spec.mode === 'dark' ? 'dark' : 'light';
 
   const bodyMarkup = renderToStaticMarkup(
-    createElement(template.component, { portfolio: renderPortfolio })
+    createElement(PortfolioRenderer, { draft, spec })
   );
 
   const seo = deriveSeo(safePortfolio);
-  const safeFontUrl = sanitizeUrl(template.fonts);
-  const fontLinks = safeFontUrl
-    ? `<link rel="preconnect" href="https://fonts.googleapis.com" />
+  const fontLinks = `<link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="${escapeHtml(safeFontUrl)}" />`
-    : '';
+  <link rel="stylesheet" href="${escapeHtml(GOOGLE_FONTS_URL)}" />`;
 
-  const themeOverrides = `.tpl-${template.id} {
-  --pg-primary: ${primaryColor};
-  --pg-on-primary: ${onPrimaryColor};
-  --pg-primary-soft: color-mix(in srgb, var(--pg-primary) ${mode === 'dark' ? '20%' : '12%'}, transparent);
-  --pg-primary-border: color-mix(in srgb, var(--pg-primary) 34%, var(--pg-border));
-  --pg-secondary: ${secondaryColor};
-  color-scheme: ${mode};
-}`;
+  const designCss = collectDesignCss();
+  const exportShellCss = `html { scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; }
+[data-pf-root] { min-height: 100vh; container-type: inline-size; }
+[data-pf-section] { scroll-margin-top: 1.5rem; }`;
 
-  const combinedCss = escapeStyleContent(
-    `body { margin: 0; }\n${baseCss}\n${template.css || ''}\n${themeOverrides}`
-  );
+  const combinedCss = escapeStyleContent(`${designCss}\n${exportShellCss}`);
 
   const keywordsMeta =
     seo.keywords.length > 0
@@ -91,7 +119,7 @@ export function buildHtml(portfolio = {}) {
       : '';
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="${mode === 'dark' ? 'dark' : ''}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />

@@ -1,10 +1,17 @@
+import { ArrowLeft, Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import DeviceSwitcher, { DEVICE_PRESETS } from '../preview/DeviceSwitcher.jsx';
+import {
+  DeviceSwitch,
+  ModeSwitch,
+} from '../lovable/components/portfolio/DevicePreview.jsx';
+import { Button } from '../lovable/components/ui/button.jsx';
+import { DEVICE_WIDTH } from '../lovable/portfolio/types.js';
 import DownloadSuccessModal from '../preview/DownloadSuccessModal.jsx';
 import '../preview/preview.css';
 import { buildHtml } from '../renderer/buildHtml.js';
 import { downloadPortfolio } from '../renderer/download.js';
+import { getTemplate, templates } from '../renderer/registry.js';
 import { getPublishReadinessChecks } from '../renderer/validatePortfolio.js';
 import { usePortfolio } from '../store/usePortfolio.js';
 
@@ -38,13 +45,18 @@ function resolveLastBuilderStep(locationState) {
 
 export default function PreviewPage() {
   const location = useLocation();
-  const { portfolio } = usePortfolio();
+  const { portfolio, updateSettings } = usePortfolio();
 
   const [device, setDevice] = useState('desktop');
   const [exportErrors, setExportErrors] = useState([]);
   const [downloadedFileName, setDownloadedFileName] = useState('');
 
   const lastStep = useMemo(() => resolveLastBuilderStep(location.state), [location.state]);
+  const activeTemplate = useMemo(
+    () => getTemplate(portfolio?.settings?.templateId),
+    [portfolio?.settings?.templateId]
+  );
+  const portfolioMode = portfolio?.settings?.theme?.mode === 'dark' ? 'dark' : 'light';
 
   const missingRequired = useMemo(
     () => getPublishReadinessChecks(portfolio).filter((check) => !check.complete),
@@ -70,24 +82,73 @@ export default function PreviewPage() {
     setDownloadedFileName(result.fileName);
   }
 
-  const frameWidth = DEVICE_PRESETS[device]?.width || '100%';
+  function handleModeChange(nextMode) {
+    updateSettings({
+      theme: {
+        ...(portfolio?.settings?.theme || {}),
+        mode: nextMode,
+      },
+    });
+  }
+
+  function handleTemplateChange(nextTemplateId) {
+    const nextTemplate = getTemplate(nextTemplateId);
+    updateSettings({
+      templateId: nextTemplate.id,
+      theme: {
+        ...nextTemplate.defaultTheme,
+        mode: portfolioMode,
+      },
+    });
+  }
+
+  const frameWidth = device === 'desktop' ? '100%' : `${DEVICE_WIDTH[device]}px`;
 
   return (
     <div className="pg-preview-page">
       <div className="pg-preview-toolbar" role="region" aria-label="Preview controls">
-        <Link to={`/builder/${lastStep}`} className="btn btn-outline-secondary btn-sm">
-          ← Back to editor
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button asChild variant="pill" size="sm" className="h-9 px-4">
+            <Link to={`/builder/${lastStep}`}>
+              <ArrowLeft className="size-4" /> Back to editor
+            </Link>
+          </Button>
 
-        <DeviceSwitcher device={device} onDeviceChange={setDevice} />
+          <label className="sr-only" htmlFor="preview-template-select">
+            Template
+          </label>
+          <select
+            id="preview-template-select"
+            className="h-9 rounded-full border border-border bg-background px-3.5 text-xs font-semibold text-foreground shadow-soft focus:outline-hidden focus:ring-2 focus:ring-ring"
+            value={activeTemplate.id}
+            onChange={(e) => handleTemplateChange(e.target.value)}
+          >
+            {templates.map((tpl) => (
+              <option key={tpl.id} value={tpl.id}>
+                {tpl.name}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        <button type="button" className="btn btn-primary btn-sm" onClick={handleDownload}>
-          Download HTML
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <ModeSwitch mode={portfolioMode} onChange={handleModeChange} />
+          <DeviceSwitch device={device} onChange={setDevice} showLabels />
+        </div>
+
+        <Button
+          type="button"
+          variant="hero"
+          size="sm"
+          className="h-9 px-4"
+          onClick={handleDownload}
+        >
+          <Download className="size-4" /> Download HTML
+        </Button>
       </div>
 
       {(missingRequired.length > 0 || exportErrors.length > 0) && (
-        <div className="pg-preview-banners">
+        <div className="pg-preview-banners legacy">
           {missingRequired.length > 0 && (
             <div className="alert alert-warning" role="status">
               <strong>Some required portfolio fields are missing:</strong>
@@ -145,11 +206,13 @@ export default function PreviewPage() {
       </div>
 
       {downloadedFileName && (
-        <DownloadSuccessModal
-          fileName={downloadedFileName}
-          editStep={lastStep}
-          onClose={() => setDownloadedFileName('')}
-        />
+        <div className="legacy">
+          <DownloadSuccessModal
+            fileName={downloadedFileName}
+            editStep={lastStep}
+            onClose={() => setDownloadedFileName('')}
+          />
+        </div>
       )}
     </div>
   );

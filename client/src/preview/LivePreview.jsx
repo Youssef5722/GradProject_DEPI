@@ -21,7 +21,6 @@ export default function LivePreview({
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
-      setDebouncedPortfolio(portfolio);
       return undefined;
     }
 

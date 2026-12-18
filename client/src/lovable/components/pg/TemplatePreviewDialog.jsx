@@ -11,14 +11,10 @@ import { DEFAULT_VISIBILITY } from "@/portfolio/specs";
 export function TemplatePreviewDialog({
   template,
   draft,
+  usingUserData = false,
   onClose,
   onUse,
-}
-
-
-
-
-) {
+}) {
   const [device, setDevice] = useState("desktop");
   const [mode, setMode] = useState("light");
   return (
@@ -32,7 +28,7 @@ export function TemplatePreviewDialog({
                   {template.name}
                 </DialogTitle>
                 <DialogDescription className="truncate text-xs">
-                  {template.tagline} · shown with example information
+                  {template.tagline} · {usingUserData ? "shown with your portfolio data" : "shown with example information"}
                 </DialogDescription>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -41,7 +37,7 @@ export function TemplatePreviewDialog({
                 </Button>
                 <ModeSwitch mode={mode} onChange={setMode} />
                 <DeviceSwitch device={device} onChange={setDevice} />
-                <Button variant="hero" className="h-10 px-5" onClick={() => onUse(template)}>
+                <Button variant="hero" className="h-10 px-5" onClick={() => onUse(template, mode)}>
                   Use This Template
                 </Button>
               </div>

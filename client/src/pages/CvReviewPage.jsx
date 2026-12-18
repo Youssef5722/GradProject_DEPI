@@ -48,9 +48,12 @@ function getItemTitle(section, item) {
 function getItemDescription(item) {
   if (typeof item === 'string') return '';
 
+  const titleFallbackIsInstitution =
+    !item.title && !item.name && !item.role && !item.category && Boolean(item.institution);
+
   return [
     item.company,
-    item.institution,
+    titleFallbackIsInstitution ? null : item.institution,
     item.degree,
     item.issuer,
     item.organization,

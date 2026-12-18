@@ -84,7 +84,7 @@ export function SkillsEditor() {
             </span>
             <p className="mt-4 font-bold text-foreground">No skills yet</p>
             <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-              Add the languages, frameworks and tools you're comfortable with.
+              Add the languages, frameworks and tools you&apos;re comfortable with.
             </p>
           </div>
         ) : (

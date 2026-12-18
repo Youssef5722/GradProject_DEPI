@@ -1,8 +1,9 @@
+import { FileText, UploadCloud } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { getErrorMessage, isApiError } from '../api/errors.js';
 import { extractCv, MAX_CV_BYTES } from '../api/cv.js';
+import { getErrorMessage, isApiError } from '../api/errors.js';
 
 export default function CvUploadPage() {
   const navigate = useNavigate();
@@ -22,7 +23,6 @@ export default function CvUploadPage() {
     []
   );
 
-  // Validate selected PDF
   const validateFile = (selectedFile) => {
     setError('');
 
@@ -53,15 +53,11 @@ export default function CvUploadPage() {
     setFile(selectedFile);
   };
 
-  // Browse file
   const handleFileChange = (event) => {
     validateFile(event.target.files?.[0]);
-
-    // Allow selecting the same file again
     event.target.value = '';
   };
 
-  // Drag and Drop
   const handleDragOver = (event) => {
     event.preventDefault();
     if (!loading) setIsDragging(true);
@@ -82,7 +78,6 @@ export default function CvUploadPage() {
     validateFile(droppedFile);
   };
 
-  // Upload and extract CV
   const handleUpload = async () => {
     if (!file) {
       setError('Please select your CV first.');
@@ -107,7 +102,6 @@ export default function CvUploadPage() {
         throw new Error('No data was extracted from your CV.');
       }
 
-      // Navigate only once after successful extraction
       navigate('/review-cv', {
         state: {
           cvData: result,
@@ -130,13 +124,11 @@ export default function CvUploadPage() {
     abortControllerRef.current?.abort();
   };
 
-  // Try again
   const handleTryAgain = () => {
     setError('');
     setLoadingMessage('');
   };
 
-  // Fill manually
   const handleFillManually = () => {
     navigate('/templates');
   };
@@ -144,13 +136,14 @@ export default function CvUploadPage() {
   return (
     <main className="container py-5">
       <div className="mx-auto" style={{ maxWidth: '650px' }}>
-        <h1 className="mb-2">Upload Your CV</h1>
+        <div className="text-center mb-4">
+          <span className="pill mb-3">AI Resume Import</span>
+          <h1 className="mb-2 serif">Upload Your CV</h1>
+          <p className="text-muted">
+            Upload your PDF CV and let PortfolioGenie extract your information automatically.
+          </p>
+        </div>
 
-        <p className="text-muted">
-          Upload your PDF CV and let PortfolioGenie extract your information automatically.
-        </p>
-
-        {/* Drag and Drop Area */}
         <div
           className={`cv-dropzone mt-4 p-5 text-center rounded ${
             isDragging ? 'cv-dropzone-active' : ''
@@ -159,20 +152,31 @@ export default function CvUploadPage() {
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           style={{
-            border: '2px dashed #0d9488',
-            background: isDragging ? '#f0fdfa' : '#f9fafb',
-            borderRadius: '12px',
+            border: `2px dashed ${isDragging ? '#80583d' : '#d6c4b0'}`,
+            background: isDragging ? 'rgba(168, 117, 79, 0.1)' : 'var(--card, #fcfaf6)',
+            borderRadius: '20px',
             cursor: loading ? 'not-allowed' : 'pointer',
+            transition: 'border-color 0.2s ease, background-color 0.2s ease',
           }}
           onClick={() => {
             if (!loading) fileInputRef.current?.click();
           }}
         >
-          <div className="mb-3">
-            <span style={{ fontSize: '40px' }}>📄</span>
+          <div className="mb-3 d-flex justify-content-center">
+            <span
+              className="d-inline-flex align-items-center justify-content-center rounded-4"
+              style={{
+                width: '64px',
+                height: '64px',
+                background: 'var(--sand, #f0e5d7)',
+                color: 'var(--chocolate, #62432f)',
+              }}
+            >
+              <UploadCloud className="size-8" />
+            </span>
           </div>
 
-          <h5>Drag & Drop your CV here</h5>
+          <h5>Drag &amp; Drop your CV here</h5>
 
           <p className="text-muted mb-3">Or choose a PDF file from your device</p>
 
@@ -200,12 +204,14 @@ export default function CvUploadPage() {
           <p className="small text-muted mt-3 mb-0">PDF files only (max 5 MB)</p>
         </div>
 
-        {/* Selected File */}
         {file && (
-          <div className="alert alert-light border mt-3 d-flex justify-content-between align-items-center">
-            <div>
-              <strong>Selected file:</strong>
-              <p className="mb-0">{file.name}</p>
+          <div className="card mt-3 p-3 d-flex flex-row justify-content-between align-items-center">
+            <div className="d-flex align-items-center gap-3 min-w-0">
+              <FileText className="size-5 shrink-0" style={{ color: '#62432f' }} />
+              <div className="min-w-0">
+                <strong className="d-block small">Selected file</strong>
+                <p className="mb-0 text-truncate">{file.name}</p>
+              </div>
             </div>
 
             <button
@@ -222,16 +228,13 @@ export default function CvUploadPage() {
           </div>
         )}
 
-        {/* Loading State */}
         {loading && (
           <div className="alert alert-info mt-3 d-flex justify-content-between align-items-center gap-3">
             <div>
               <div className="d-flex align-items-center gap-2">
                 <div className="spinner-border spinner-border-sm" role="status" />
-
                 <strong>{loadingMessage}</strong>
               </div>
-
               <p className="mb-0 mt-2 small">Please wait while we analyze your CV.</p>
             </div>
 
@@ -245,7 +248,6 @@ export default function CvUploadPage() {
           </div>
         )}
 
-        {/* Error State */}
         {error && !loading && (
           <div className="alert alert-danger mt-3" role="alert">
             <strong>Upload failed</strong>
@@ -265,7 +267,6 @@ export default function CvUploadPage() {
           </div>
         )}
 
-        {/* Upload Button */}
         <button
           type="button"
           className="btn btn-primary w-100 mt-3"

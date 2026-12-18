@@ -41,9 +41,9 @@ function Shell({ draft, visible, children }) {
           </span>
           <nav aria-label="Portfolio sections" className="hidden items-center gap-7 @5xl:flex">
             {items.map((key) => (
-              <button key={key} type="button" className={navLink} onClick={(e) => scrollToSection(e, key)}>
+              <a key={key} href={`#${key}`} className={navLink} onClick={(e) => scrollToSection(e, key)}>
                 {SECTION_LABELS[key]}
-              </button>
+              </a>
             ))}
           </nav>
           {email && (
@@ -51,7 +51,7 @@ function Shell({ draft, visible, children }) {
               href={`mailto:${email}`}
               className="shrink-0 rounded-full border border-pf-accent px-5 py-2 text-sm font-semibold text-pf-accent transition-colors hover:bg-pf-accent hover:text-pf-on-accent"
             >
-              Let's talk
+              Let&apos;s talk
             </a>
           )}
         </div>
@@ -61,9 +61,9 @@ function Shell({ draft, visible, children }) {
             className={`${wrap} flex gap-5 overflow-x-auto border-t border-pf-line py-2.5 @5xl:hidden`}
           >
             {items.map((key) => (
-              <button key={key} type="button" className={navLink} onClick={(e) => scrollToSection(e, key)}>
+              <a key={key} href={`#${key}`} className={navLink} onClick={(e) => scrollToSection(e, key)}>
                 {SECTION_LABELS[key]}
-              </button>
+              </a>
             ))}
           </nav>
         )}
@@ -107,7 +107,7 @@ function Hero({ draft }) {
     { n: draft.experience.length, label: "Roles" },
   ].filter((c) => c.n > 0);
   return (
-    <section data-pf-section="home" className="relative overflow-hidden">
+    <section id="home" data-pf-section="home" className="relative overflow-hidden">
       {/* The right half of the split screen. */}
       <div aria-hidden className="absolute inset-y-0 right-0 hidden w-[44%] bg-pf-soft @5xl:block">
         <div className="absolute inset-0 bg-pf-dots opacity-60" />
@@ -115,7 +115,7 @@ function Hero({ draft }) {
       <div className={`${wrap} relative grid items-center gap-14 py-12 @2xl:py-16 @5xl:grid-cols-[1.15fr_0.85fr] @5xl:gap-10 @5xl:py-24`}>
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-pf-line bg-pf-surface px-4 py-1.5 font-mono text-xs text-pf-muted">
-            <Terminal className="size-3.5 text-pf-accent" /> hello, world — I'm
+            <Terminal className="size-3.5 text-pf-accent" /> {"hello, world — I'm"}
           </p>
           <h1 className="mt-6 text-5xl font-extrabold leading-[1.02] tracking-tight @2xl:text-6xl @5xl:text-7xl">
             {displayName(draft)}
@@ -136,13 +136,13 @@ function Hero({ draft }) {
               </a>
             )}
             {draft.projects.length > 0 && (
-              <button
-                type="button"
+              <a
+                href="#projects"
                 onClick={(e) => scrollToSection(e, "projects")}
                 className="cursor-pointer rounded-full border border-pf-line bg-pf-surface px-6 py-3 text-sm font-semibold transition-colors hover:border-pf-accent hover:text-pf-accent"
               >
                 View my work
-              </button>
+              </a>
             )}
             <SocialIcons draft={draft} />
           </div>
@@ -179,9 +179,9 @@ function Hero({ draft }) {
             aria-hidden
             className="absolute -bottom-6 -left-6 max-w-[78%] rounded-2xl bg-pf-deep p-4 font-mono text-[11px] leading-relaxed text-pf-on-deep shadow-float @2xl:-left-12"
           >
-            <p className="text-pf-on-deep/50">// profile.ts</p>
+            <p className="text-pf-on-deep/50">{"// profile.ts"}</p>
             <p className="truncate">
-              role: <span className="text-pf-accent-2">"{displayTitle(draft)}"</span>
+              role: <span className="text-pf-accent-2">&quot;{displayTitle(draft)}&quot;</span>
             </p>
             {draft.skills.length > 0 && (
               <p className="truncate">
@@ -197,10 +197,10 @@ function Hero({ draft }) {
 
 function About({ draft }) {
   return (
-    <section data-pf-section="about" className="border-y border-pf-line bg-pf-surface py-14 @2xl:py-20">
+    <section id="about" data-pf-section="about" className="border-y border-pf-line bg-pf-surface py-14 @2xl:py-20">
       <div className={`${wrap} grid gap-8 @5xl:grid-cols-12 @5xl:gap-12`}>
         <div className="@5xl:col-span-5">
-          <p className={eyebrow}>// about</p>
+          <p className={eyebrow}>{"// about"}</p>
           <h2 className={heading}>
             The person behind <span className="text-pf-gradient">the code.</span>
           </h2>
@@ -218,9 +218,9 @@ function About({ draft }) {
 
 function Skills({ draft }) {
   return (
-    <section data-pf-section="skills" className={`${wrap} grid gap-8 py-14 @2xl:py-20 @5xl:grid-cols-12 @5xl:gap-12`}>
+    <section id="skills" data-pf-section="skills" className={`${wrap} grid gap-8 py-14 @2xl:py-20 @5xl:grid-cols-12 @5xl:gap-12`}>
       <div className="@5xl:col-span-4">
-        <p className={eyebrow}>// skills</p>
+        <p className={eyebrow}>{"// skills"}</p>
         <h2 className={heading}>My tech stack</h2>
       </div>
       <ul className="flex flex-wrap content-start gap-2.5 @5xl:col-span-8">
@@ -243,9 +243,9 @@ function Skills({ draft }) {
 function Projects({ draft }) {
   const lead = draft.projects.length % 2 === 1;
   return (
-    <section data-pf-section="projects" className="bg-pf-soft py-14 @2xl:py-20">
+    <section id="projects" data-pf-section="projects" className="bg-pf-soft py-14 @2xl:py-20">
       <div className={wrap}>
-        <p className={eyebrow}>// projects</p>
+        <p className={eyebrow}>{"// projects"}</p>
         <h2 className={heading}>Selected work</h2>
         <div className="mt-10 grid gap-6 @2xl:grid-cols-2">
           {draft.projects.map((project, index) => {
@@ -320,10 +320,10 @@ function Projects({ draft }) {
 
 function Experience({ draft }) {
   return (
-    <section data-pf-section="experience" className={`${wrap} grid gap-8 py-14 @2xl:py-20 @5xl:grid-cols-12 @5xl:gap-12`}>
+    <section id="experience" data-pf-section="experience" className={`${wrap} grid gap-8 py-14 @2xl:py-20 @5xl:grid-cols-12 @5xl:gap-12`}>
       <div className="@5xl:col-span-4">
-        <p className={eyebrow}>// experience</p>
-        <h2 className={heading}>Where I've worked</h2>
+        <p className={eyebrow}>{"// experience"}</p>
+        <h2 className={heading}>Where I&apos;ve worked</h2>
       </div>
       <ol className="space-y-4 border-l border-pf-line pl-6 @5xl:col-span-8">
         {draft.experience.map((item) => (
@@ -344,8 +344,8 @@ function Experience({ draft }) {
 
 function Education({ draft }) {
   return (
-    <section data-pf-section="education" className={`${wrap} pb-14 @2xl:pb-20`}>
-      <p className={eyebrow}>// education</p>
+    <section id="education" data-pf-section="education" className={`${wrap} pb-14 @2xl:pb-20`}>
+      <p className={eyebrow}>{"// education"}</p>
       <div className="mt-5 grid gap-4 @2xl:grid-cols-2">
         {draft.education.map((item) => (
           <div key={item.id} className="rounded-2xl border border-pf-line bg-pf-surface p-5">
@@ -361,8 +361,8 @@ function Education({ draft }) {
 
 function Certifications({ draft }) {
   return (
-    <section data-pf-section="certifications" className={`${wrap} pb-14 @2xl:pb-20`}>
-      <p className={eyebrow}>// certifications</p>
+    <section id="certifications" data-pf-section="certifications" className={`${wrap} pb-14 @2xl:pb-20`}>
+      <p className={eyebrow}>{"// certifications"}</p>
       <div className="mt-5 flex flex-wrap gap-3">
         {draft.certifications.map((item) => (
           <div key={item.id} className="rounded-2xl border border-pf-line bg-pf-surface px-5 py-3 text-sm">
@@ -383,16 +383,16 @@ function Contact({ draft }) {
   const email = draft.personalInfo.email.trim();
   const links = socialLinks(draft, false);
   return (
-    <section data-pf-section="contact" className={`${wrap} py-14 @2xl:py-20`}>
+    <section id="contact" data-pf-section="contact" className={`${wrap} py-14 @2xl:py-20`}>
       <div className="relative overflow-hidden rounded-[2.5rem] bg-pf-deep px-6 py-14 text-pf-on-deep @2xl:px-12 @5xl:px-16 @5xl:py-20">
         <div aria-hidden className="absolute -right-20 -top-24 size-80 rounded-full bg-pf-accent/40 blur-3xl" />
         <div aria-hidden className="absolute -bottom-32 -left-16 size-72 rounded-full bg-pf-accent-2/25 blur-3xl" />
         <div aria-hidden className="absolute right-10 top-10 size-24 rounded-full border border-pf-on-deep/20" />
         <div className="relative grid gap-8 @5xl:grid-cols-[1.4fr_1fr] @5xl:items-end">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.22em] text-pf-accent-2">// contact</p>
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-pf-accent-2">{"// contact"}</p>
             <h2 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight @2xl:text-5xl @5xl:text-6xl">
-              Let's build something great together.
+              Let&apos;s build something great together.
             </h2>
           </div>
           <div className="flex flex-col items-start gap-3">

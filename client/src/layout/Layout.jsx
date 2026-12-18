@@ -1,71 +1,28 @@
-import { useState } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
-
-function LogoMark() {
-  return (
-    <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#553629" />
-      <path
-        d="M11 8h6.5a5 5 0 0 1 0 10H11v6H7V8h4zm0 4v2.5h6.5a1.25 1.25 0 0 0 0-2.5H11z"
-        fill="#ffffff"
-      />
-    </svg>
-  );
-}
+import { Outlet, useLocation } from 'react-router-dom';
+import { SiteHeader } from '../lovable/components/pg/SiteHeader.jsx';
 
 export default function Layout() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const isBuilder = useLocation().pathname.startsWith('/builder');
-
-  const closeMenu = () => setMenuOpen(false);
+  const { pathname } = useLocation();
+  const isBuilder = pathname.startsWith('/builder');
+  const isPreview = pathname === '/preview';
+  const usesLegacyBootstrap =
+    pathname.startsWith('/upload-cv') || pathname.startsWith('/review-cv');
 
   return (
-    <div className="legacy">
-      {!isBuilder && <header className="site-header">
-        <nav className="site-nav container">
-          <Link to="/" className="site-brand" onClick={closeMenu}>
-            <LogoMark />
-            <span>
-              Portfolio<span>Genie</span>
-            </span>
-          </Link>
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      {!isBuilder && <SiteHeader />}
 
-          <button
-            type="button"
-            className="menu-toggle"
-            aria-label="Toggle navigation"
-            aria-expanded={menuOpen}
-            aria-controls="site-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
+      <div className={usesLegacyBootstrap ? 'legacy flex-1 flex flex-col' : 'flex-1 flex flex-col'}>
+        <Outlet />
+      </div>
 
-          <div id="site-navigation" className={`site-links ${menuOpen ? 'is-open' : ''}`}>
-            <Link to="/" onClick={closeMenu}>
-              Home
-            </Link>
-
-            <Link to="/start" onClick={closeMenu}>
-              Create Portfolio
-            </Link>
-
-            <Link to="/templates" onClick={closeMenu}>
-              Templates
-            </Link>
+      {!isBuilder && !isPreview && (
+        <footer className="border-t border-border bg-card/70 py-6 text-center text-xs text-muted-foreground">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            © {new Date().getFullYear()} PortfolioGenie. All rights reserved.
           </div>
-        </nav>
-      </header>}
-
-      {isBuilder ? <Outlet /> : <main><Outlet /></main>}
-
-      {!isBuilder && <footer className="site-footer">
-        <div className="container text-center">
-          <p className="mb-0">© {new Date().getFullYear()} PortfolioGenie. All rights reserved.</p>
-        </div>
-      </footer>}
+        </footer>
+      )}
     </div>
   );
 }
